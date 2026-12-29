@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BricksCatalogPage from '@components/pages/BricksCatalogPage.astro';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema } from '@lib/seo.js';
+
+const t = getTranslations('en');
+const breadcrumbs = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', 'en') },
+    { name: t.nav.bricks, path: getLocalizedPath('/bricks/', 'en') },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang="en"
+  routePath="/bricks/"
+  canonicalPath="/en/bricks/"
+  title={t.pages.bricks.seoTitle}
+  description={t.pages.bricks.seoDescription}
+  structuredData={breadcrumbs ? [breadcrumbs] : []}
+>
+  <BricksCatalogPage lang="en" />
+</BaseLayout>

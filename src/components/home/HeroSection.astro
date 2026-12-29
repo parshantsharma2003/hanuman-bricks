@@ -1,0 +1,97 @@
+---
+import { ArrowDown, MessageCircle } from '@lucide/astro';
+import { BUSINESS_INFO, getWhatsAppUrl, isWhatsAppConfigured } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const whatsappHref = isWhatsAppConfigured ? getWhatsAppUrl(t.common.whatsappDefaultMessage) : null;
+const contactEnquiryHref = `${getLocalizedPath('/contact/', lang)}#enquiry`;
+---
+
+<section class="bg-ivory border-b border-rule">
+  <div class="site-container py-10 sm:py-14 lg:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <!-- Left Editorial Statement -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="space-y-4">
+          <p class="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-brick">
+            <span class="w-6 h-[2px] bg-brick" aria-hidden="true"></span>
+            <span>{BUSINESS_INFO.address.eyebrow[lang]}</span>
+          </p>
+
+          <h1 class="heading-hero font-semibold text-charcoal tracking-tight">
+            {t.hero.headline}
+          </h1>
+
+          {t.hero.supportingHeading && (
+            <p class="font-serif text-lg sm:text-xl font-medium text-charcoal/90 leading-snug max-w-xl">
+              {t.hero.supportingHeading}
+            </p>
+          )}
+        </div>
+
+        <p class="text-base sm:text-lg text-ink-secondary max-w-xl leading-relaxed">
+          {t.hero.subtitle}
+        </p>
+
+        <!-- Primary & Secondary Actions (Android-friendly full width on narrow screens) -->
+        <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+          {whatsappHref ? (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary w-full sm:w-auto"
+            >
+              <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.hero.primaryCta}</span>
+            </a>
+          ) : (
+            <a href={contactEnquiryHref} class="btn-primary w-full sm:w-auto">
+              <span>{t.form.submit}</span>
+            </a>
+          )}
+
+          <a href="#bricks" class="btn-secondary w-full sm:w-auto">
+            <span>{t.hero.secondaryCta}</span>
+            <ArrowDown class="w-4 h-4 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+
+        <!-- Subtle verified facts strip -->
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 border-t border-rule max-w-xl">
+          {t.hero.quickFacts.map((fact) => (
+            <div>
+              <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted">
+                {fact.label}
+              </dt>
+              <dd class="text-sm font-medium text-charcoal mt-0.5">
+                {fact.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <!-- Right Editorial Visual (authentic kiln photograph, eager loaded; no slideshow/video) -->
+      <div class="lg:col-span-6">
+        <div class="max-w-[560px] mx-auto lg:max-w-none">
+          <ImagePlaceholder
+            src="/images/hanuman-bhatta-kiln-hero.webp"
+            alt={t.hero.imageAlt}
+            title={t.hero.imagePlaceholderTitle}
+            spec={t.hero.imagePlaceholderSpec}
+            badgeLabel={t.common.tempImageLabel}
+            width={1734}
+            height={1734}
+            aspectClass="aspect-square"
+            eager={true}
+            class="object-center"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

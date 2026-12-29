@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BrickPricePage from '@components/pages/BrickPricePage.astro';
+import { getTranslations } from '@i18n/utils.js';
+
+const t = getTranslations('hi');
+---
+
+<BaseLayout
+  lang="hi"
+  routePath="/brick-price/"
+  canonicalPath="/brick-price/"
+  title={t.pages.brickPrice.seoTitle}
+  description={t.pages.brickPrice.seoDescription}
+>
+  <BrickPricePage lang="hi" />
+</BaseLayout>

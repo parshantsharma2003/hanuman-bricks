@@ -1,0 +1,9 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HomePage from '@components/home/HomePage.astro';
+---
+
+<!-- Alias route marked noindex so root `/` remains the sole indexed Hindi homepage -->
+<BaseLayout lang="hi" routePath="/" canonicalPath="/" noindex={true} ogImage="/images/hanuman-bhatta-kiln-hero.webp">
+  <HomePage lang="hi" />
+</BaseLayout>

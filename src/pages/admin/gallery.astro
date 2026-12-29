@@ -1,0 +1,347 @@
+---
+import AdminLayout from '@layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Gallery" heading="Gallery Management" activeNav="gallery">
+  <button
+    slot="header-actions"
+    type="button"
+    id="btn-new-photo"
+    class="btn-primary !min-h-[42px] !py-2 !px-4 !text-sm cursor-pointer"
+  >
+    + Upload Photo
+  </button>
+
+  <div class="space-y-6">
+    <!-- Upload / Edit Form -->
+    <section id="gallery-form-panel" hidden class="bg-white border border-rule-strong p-5 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between border-b border-rule pb-4">
+        <h2 id="gallery-form-title" class="font-serif text-xl font-semibold text-charcoal">Upload Gallery Photo</h2>
+        <button type="button" id="btn-cancel-gallery" class="text-sm text-muted hover:text-charcoal underline cursor-pointer">
+          Cancel
+        </button>
+      </div>
+
+      <form id="gallery-form" novalidate class="space-y-5">
+        <input type="hidden" id="gf-id" name="id" />
+        <input type="hidden" id="gf-image-url" name="image_url" />
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start [&>*]:min-w-0">
+          <div class="md:col-span-4">
+            <div class="aspect-[4/3] bg-ivory border border-rule flex items-center justify-center overflow-hidden">
+              <img id="gf-preview" alt="Gallery preview" class="hidden w-full h-full object-cover" />
+              <span id="gf-preview-empty" class="text-xs text-muted px-3 text-center">No photo selected</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-8 space-y-4">
+            <div class="space-y-1.5">
+              <label for="gf-file" class="block text-sm font-medium text-charcoal">
+                Image File (JPEG, PNG, WebP, AVIF · max 5 MB)
+              </label>
+              <input id="gf-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="block w-full text-sm text-ink-secondary file:mr-3 file:py-2 file:px-3 file:border file:border-rule-strong file:bg-ivory file:text-charcoal file:text-xs file:font-medium file:rounded-[2px]" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="gf-title-hi" class="block text-sm font-medium text-charcoal">Title (Hindi) *</label>
+                <input id="gf-title-hi" name="title_hi" required class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="gf-title-en" class="block text-sm font-medium text-charcoal">Title (English) *</label>
+                <input id="gf-title-en" name="title_en" required class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="gf-alt-hi" class="block text-sm font-medium text-charcoal">Alt Text (Hindi) *</label>
+                <input id="gf-alt-hi" name="alt_hi" required class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="gf-alt-en" class="block text-sm font-medium text-charcoal">Alt Text (English) *</label>
+                <input id="gf-alt-en" name="alt_en" required class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-6">
+              <div class="space-y-1">
+                <label for="gf-sort-order" class="block text-xs font-medium text-muted uppercase tracking-[0.06em]">Display Order</label>
+                <input id="gf-sort-order" name="sort_order" type="number" value="0" class="w-28 min-h-[42px] px-3 py-1.5 border border-rule-strong rounded-[2px] text-sm bg-white" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-charcoal mt-5 cursor-pointer">
+                <input id="gf-published" name="is_published" type="checkbox" checked class="w-4 h-4 accent-brick" />
+                <span>Published on website</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-rule flex flex-col sm:flex-row gap-3">
+          <button type="submit" id="gf-submit" class="btn-primary w-full sm:w-auto cursor-pointer">
+            Save Photo
+          </button>
+          <button type="button" id="btn-cancel-gallery-bottom" class="btn-secondary w-full sm:w-auto cursor-pointer">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div id="gallery-loading" class="bg-white border border-rule p-8 text-sm text-muted">
+      Loading gallery images...
+    </div>
+
+    <div id="gallery-empty" class="hidden bg-white border border-rule p-8 text-sm text-muted">
+      No gallery photographs uploaded yet. Click “+ Upload Photo” to add authentic kiln images.
+    </div>
+
+    <div id="gallery-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </div>
+</AdminLayout>
+
+<script>
+  import {
+    adminListGallery,
+    adminCreateGalleryItem,
+    adminUpdateGalleryItem,
+    adminToggleGalleryPublished,
+    adminDeleteGalleryItem,
+    adminUploadMedia,
+    adminDeleteMediaByUrl,
+  } from '@lib/admin-api.js';
+  import { validateMediaFile } from '@lib/api.js';
+
+  let galleryState = [];
+
+  const panel = document.getElementById('gallery-form-panel');
+  const form = document.getElementById('gallery-form');
+  const titleEl = document.getElementById('gallery-form-title');
+  const fileInput = document.getElementById('gf-file');
+  const preview = document.getElementById('gf-preview');
+  const previewEmpty = document.getElementById('gf-preview-empty');
+  const urlInput = document.getElementById('gf-image-url');
+  const submitBtn = document.getElementById('gf-submit');
+
+  function setPreview(url) {
+    if (url) {
+      preview.src = url;
+      preview.classList.remove('hidden');
+      previewEmpty.classList.add('hidden');
+    } else {
+      preview.removeAttribute('src');
+      preview.classList.add('hidden');
+      previewEmpty.classList.remove('hidden');
+    }
+  }
+
+  function openForm(item = null) {
+    form.reset();
+    fileInput.value = '';
+    document.getElementById('gf-id').value = item?.id || '';
+    document.getElementById('gf-title-hi').value = item?.title_hi || '';
+    document.getElementById('gf-title-en').value = item?.title_en || '';
+    document.getElementById('gf-alt-hi').value = item?.alt_hi || '';
+    document.getElementById('gf-alt-en').value = item?.alt_en || '';
+    document.getElementById('gf-sort-order').value = item?.sort_order ?? 0;
+    document.getElementById('gf-published').checked = item ? Boolean(item.is_published) : true;
+    urlInput.value = item?.image_url || '';
+    setPreview(item?.image_url || '');
+    titleEl.textContent = item ? `Edit: ${item.title_en}` : 'Upload Gallery Photo';
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function closeForm() {
+    panel.hidden = true;
+    form.reset();
+    setPreview('');
+  }
+
+  function renderGallery() {
+    const loading = document.getElementById('gallery-loading');
+    const empty = document.getElementById('gallery-empty');
+    const grid = document.getElementById('gallery-grid');
+
+    loading.classList.add('hidden');
+    grid.textContent = '';
+
+    if (!galleryState.length) {
+      empty.classList.remove('hidden');
+      grid.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    grid.classList.remove('hidden');
+
+    galleryState.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'bg-white border border-rule flex flex-col';
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'aspect-[4/3] bg-ivory border-b border-rule overflow-hidden';
+      const img = document.createElement('img');
+      img.src = item.image_url;
+      img.alt = item.alt_en || item.title_en;
+      img.loading = 'lazy';
+      img.className = 'w-full h-full object-cover';
+      imgWrap.appendChild(img);
+
+      const body = document.createElement('div');
+      body.className = 'p-4 flex-1 flex flex-col gap-3';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-start justify-between gap-2';
+      const titleWrap = document.createElement('div');
+      const enTitle = document.createElement('h3');
+      enTitle.className = 'font-medium text-sm text-charcoal';
+      enTitle.textContent = item.title_en;
+      const hiTitle = document.createElement('p');
+      hiTitle.className = 'text-xs text-muted mt-0.5';
+      hiTitle.textContent = `${item.title_hi} · Order ${item.sort_order ?? 0}`;
+      titleWrap.append(enTitle, hiTitle);
+
+      const pubBtn = document.createElement('button');
+      pubBtn.type = 'button';
+      pubBtn.className = item.is_published
+        ? 'text-[0.7rem] font-semibold px-2 py-0.5 border border-charcoal/40 bg-ivory text-charcoal rounded-[2px] cursor-pointer shrink-0'
+        : 'text-[0.7rem] font-medium px-2 py-0.5 border border-rule-strong bg-white text-muted rounded-[2px] cursor-pointer shrink-0';
+      pubBtn.textContent = item.is_published ? 'Published' : 'Draft';
+      pubBtn.addEventListener('click', async () => {
+        const { ok, error } = await adminToggleGalleryPublished(item.id, !item.is_published);
+        if (error) {
+          if (window.adminHandleAuthError?.(error)) return;
+          window.adminNotify(error.message, 'error');
+          return;
+        }
+        if (ok) {
+          window.adminNotify(`Photo ${!item.is_published ? 'published' : 'unpublished'}.`);
+          await loadGallery();
+        }
+      });
+
+      topRow.append(titleWrap, pubBtn);
+
+      const actions = document.createElement('div');
+      actions.className = 'pt-3 mt-auto border-t border-rule flex items-center justify-between text-xs';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'font-medium text-charcoal hover:text-brick underline cursor-pointer';
+      editBtn.textContent = 'Edit / Replace';
+      editBtn.addEventListener('click', () => openForm(item));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'font-medium text-brick hover:underline cursor-pointer';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', async () => {
+        const confirmed = await window.adminConfirm({
+          title: 'Delete gallery photo?',
+          message: `Permanently delete “${item.title_en}” and remove its image file from storage?`,
+          confirmLabel: 'Delete',
+        });
+        if (!confirmed) return;
+
+        const { ok, error } = await adminDeleteGalleryItem(item.id);
+        if (error) {
+          if (window.adminHandleAuthError?.(error)) return;
+          window.adminNotify(error.message, 'error');
+          return;
+        }
+        if (ok) {
+          await adminDeleteMediaByUrl(item.image_url);
+          window.adminNotify('Gallery photo deleted.');
+          await loadGallery();
+        }
+      });
+
+      actions.append(editBtn, delBtn);
+      body.append(topRow, actions);
+      card.append(imgWrap, body);
+      grid.appendChild(card);
+    });
+  }
+
+  async function loadGallery() {
+    const { items, error } = await adminListGallery();
+    if (error) {
+      if (window.adminHandleAuthError?.(error)) return;
+      document.getElementById('gallery-loading').classList.add('hidden');
+      window.adminNotify(error.message, 'error');
+      return;
+    }
+    galleryState = items;
+    renderGallery();
+  }
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const check = validateMediaFile(file);
+    if (!check.valid) {
+      window.adminNotify(check.error, 'error');
+      fileInput.value = '';
+      return;
+    }
+    setPreview(URL.createObjectURL(file));
+  });
+
+  document.getElementById('btn-new-photo')?.addEventListener('click', () => openForm(null));
+  document.getElementById('btn-cancel-gallery')?.addEventListener('click', closeForm);
+  document.getElementById('btn-cancel-gallery-bottom')?.addEventListener('click', closeForm);
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving...';
+
+    try {
+      const fd = new FormData(form);
+      const id = String(fd.get('id') || '').trim();
+      const oldUrl = urlInput.value.trim();
+      let finalUrl = oldUrl;
+
+      const selectedFile = fileInput.files?.[0];
+      if (selectedFile) {
+        const upload = await adminUploadMedia(selectedFile, 'gallery');
+        if (upload.error) {
+          if (window.adminHandleAuthError?.(upload.error)) return;
+          window.adminNotify(upload.error.message, 'error');
+          return;
+        }
+        finalUrl = upload.publicUrl;
+      }
+
+      const payload = {
+        title_hi: fd.get('title_hi'),
+        title_en: fd.get('title_en'),
+        alt_hi: fd.get('alt_hi'),
+        alt_en: fd.get('alt_en'),
+        image_url: finalUrl,
+        sort_order: fd.get('sort_order'),
+        is_published: document.getElementById('gf-published').checked,
+      };
+
+      const res = id
+        ? await adminUpdateGalleryItem(id, payload)
+        : await adminCreateGalleryItem(payload);
+
+      if (res.error) {
+        if (window.adminHandleAuthError?.(res.error)) return;
+        window.adminNotify(res.error.message, 'error');
+        return;
+      }
+
+      if (id && selectedFile && oldUrl && oldUrl !== finalUrl) {
+        await adminDeleteMediaByUrl(oldUrl);
+      }
+
+      window.adminNotify(id ? 'Gallery photo updated.' : 'Gallery photo uploaded.');
+      closeForm();
+      await loadGallery();
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Photo';
+    }
+  });
+
+  window.addEventListener('admin:ready', loadGallery);
+</script>

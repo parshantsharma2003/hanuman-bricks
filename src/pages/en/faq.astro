@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqPage from '@components/pages/FaqPage.astro';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@lib/seo.js';
+
+const lang = 'en';
+const t = getTranslations(lang);
+const faqSchema = buildFaqSchema(t.pages.faq.items);
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.faq, path: getLocalizedPath('/faq/', lang) },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath="/faq/"
+  canonicalPath="/en/faq/"
+  title={t.pages.faq.seoTitle}
+  description={t.pages.faq.seoDescription}
+  structuredData={[faqSchema, breadcrumbSchema].filter(Boolean)}
+>
+  <FaqPage lang={lang} />
+</BaseLayout>

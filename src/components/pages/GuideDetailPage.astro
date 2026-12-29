@@ -1,0 +1,127 @@
+---
+import { ArrowLeft, MessageCircle } from '@lucide/astro';
+import { getPublishedGuides } from '@data/guides.js';
+import { getWhatsAppUrl, isWhatsAppConfigured } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi', guide } = Astro.props;
+const t = getTranslations(lang);
+const guidesHref = getLocalizedPath('/guides/', lang);
+const contactHref = getLocalizedPath('/contact/', lang);
+const bricksHref = getLocalizedPath('/bricks/', lang);
+const priceHref = getLocalizedPath('/brick-price/', lang);
+const others = getPublishedGuides().filter((g) => g.slug !== guide.slug).slice(0, 3);
+const whatsappHref = isWhatsAppConfigured ? getWhatsAppUrl(t.common.whatsappDefaultMessage) : null;
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={guide.category[lang]}
+  heading={guide.title[lang]}
+  subtitle={guide.excerpt[lang]}
+  breadcrumbs={[
+    { label: t.nav.guides, href: guidesHref },
+    { label: guide.title[lang] },
+  ]}
+/>
+
+<article class="bg-white border-b border-rule">
+  <div class="site-container py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div class="lg:col-span-8 space-y-8">
+      <a
+        href={guidesHref}
+        class="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-brick min-h-[40px]"
+      >
+        <ArrowLeft class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>{lang === 'hi' ? 'सभी गाइड पर वापस जाएं' : 'Back to all guides'}</span>
+      </a>
+
+      {guide.image && (
+        <div class="max-w-2xl">
+          <ImagePlaceholder
+            src={guide.image}
+            alt={guide.title[lang]}
+            title={guide.title[lang]}
+            width={900}
+            height={675}
+            aspectClass="aspect-[4/3]"
+            eager={true}
+          />
+        </div>
+      )}
+
+      <div class="space-y-7 max-w-2xl">
+        {(guide.sections[lang] || []).map((section) => (
+          <section class="space-y-2.5 border-t border-rule pt-5 first:border-t-0 first:pt-0">
+            <h2 class="text-xl sm:text-2xl font-semibold text-charcoal leading-snug">
+              {section.heading}
+            </h2>
+            <p class="text-base text-ink-secondary leading-relaxed">
+              {section.body}
+            </p>
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <aside class="lg:col-span-4 space-y-6">
+      <div class="bg-ivory border border-rule p-6 space-y-4">
+        <h2 class="text-lg font-semibold text-charcoal">
+          {lang === 'hi' ? 'ताज़ा भाव व डिलीवरी पूछें' : 'Enquire About Current Rates'}
+        </h2>
+        <p class="text-sm text-ink-secondary leading-relaxed">
+          {lang === 'hi'
+            ? 'काल्हपा, गोहाना स्थित हमारे भट्ठे से सीधे ईंट या छत की टाइलों के भाव और ट्रॉली भाड़े की पुष्टि करें।'
+            : 'Confirm current brick or roofing tile pricing and tractor-trolley transport directly with our Kahlpa, Gohana kiln.'}
+        </p>
+        <div class="flex flex-col gap-2.5">
+          {whatsappHref && (
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="btn-primary w-full">
+              <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.common.whatsappEnquiry}</span>
+            </a>
+          )}
+          <a href={`${contactHref}#enquiry`} class="btn-secondary w-full bg-white">
+            {t.pages.bricks.enquiryButton}
+          </a>
+        </div>
+      </div>
+
+      <div class="border border-rule p-6 space-y-3 text-sm">
+        <p class="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+          {lang === 'hi' ? 'उपयोगी पृष्ठ' : 'Explore More'}
+        </p>
+        <ul class="space-y-2">
+          <li><a href={bricksHref} class="text-charcoal hover:text-brick underline underline-offset-4">{t.nav.bricks}</a></li>
+          <li><a href={priceHref} class="text-charcoal hover:text-brick underline underline-offset-4">{t.nav.price}</a></li>
+          <li><a href={getLocalizedPath('/areas-we-serve/', lang)} class="text-charcoal hover:text-brick underline underline-offset-4">{t.nav.areas}</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</article>
+
+{others.length > 0 && (
+  <section class="bg-ivory">
+    <div class="site-container py-12 space-y-6">
+      <h2 class="text-2xl font-semibold text-charcoal">
+        {lang === 'hi' ? 'अन्य उपयोगी गाइड' : 'More Guides'}
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {others.map((item) => (
+          <article class="bg-white border border-rule p-5 flex flex-col gap-2">
+            <span class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-brick">{item.category[lang]}</span>
+            <h3 class="text-lg font-semibold text-charcoal">
+              <a href={getLocalizedPath(item.route, lang)} class="hover:text-brick transition-colors">
+                {item.title[lang]}
+              </a>
+            </h3>
+            <p class="text-xs text-ink-secondary leading-relaxed">{item.excerpt[lang]}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

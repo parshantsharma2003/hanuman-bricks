@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ProductDetailPage from '@components/pages/ProductDetailPage.astro';
+import { getProductBySlug } from '@data/products.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema, buildProductSchema } from '@lib/seo.js';
+
+const lang = 'hi';
+const t = getTranslations(lang);
+const product = getProductBySlug('awwal-bricks');
+const productSchema = buildProductSchema(product, lang, Astro.site);
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.bricks, path: getLocalizedPath('/bricks/', lang) },
+    { name: product.name[lang], path: getLocalizedPath(product.route, lang) },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath={product.route}
+  canonicalPath={getLocalizedPath(product.route, lang)}
+  title={product.seo.title[lang]}
+  description={product.seo.description[lang]}
+  ogImage={product.image || ''}
+  structuredData={[productSchema, breadcrumbSchema].filter(Boolean)}
+>
+  <ProductDetailPage lang={lang} productId={product.id} />
+</BaseLayout>

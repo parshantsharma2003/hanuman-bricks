@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import GuidesIndexPage from '@components/pages/GuidesIndexPage.astro';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema } from '@lib/seo.js';
+
+const lang = 'en';
+const t = getTranslations(lang);
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.guides, path: getLocalizedPath('/guides/', lang) },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath="/guides/"
+  canonicalPath="/en/guides/"
+  title="Brick Buying & Kiln Guides | Hanuman Bhatta Company, Gohana"
+  description="Practical Hindi and English guides on identifying Awwal bricks, comparing Lal Peti, estimating brick quantities, kiln manufacturing, and village delivery."
+  structuredData={[breadcrumbSchema].filter(Boolean)}
+>
+  <GuidesIndexPage lang={lang} />
+</BaseLayout>

@@ -1,0 +1,254 @@
+---
+import { ArrowRight, MapPin, MessageCircle, Phone } from '@lucide/astro';
+import {
+  BUSINESS_INFO,
+  getDirectionsUrl,
+  getPhoneHref,
+  getWhatsAppUrl,
+  isPhoneConfigured,
+} from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const p = t.pages.areas;
+const deliveryWaMsg =
+  lang === 'hi'
+    ? 'नमस्ते हनुमान भट्ठा कंपनी, मुझे अपने गाँव/कस्बे में ईंट डिलीवरी और ट्रॉली भाड़े की जानकारी चाहिए।'
+    : 'Hello Hanuman Bhatta Company, I would like to enquire about brick delivery and transportation cost for my village/town.';
+const whatsappHref = getWhatsAppUrl(deliveryWaMsg);
+const contactHref = getLocalizedPath('/contact/', lang);
+const bricksHref = getLocalizedPath('/bricks/', lang);
+const priceHref = getLocalizedPath('/brick-price/', lang);
+const phoneHref = getPhoneHref(contactHref);
+const directionsHref = getDirectionsUrl();
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={p.eyebrow}
+  heading={p.heading}
+  subtitle={p.subtitle}
+  breadcrumbs={[{ label: t.nav.areas }]}
+/>
+
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <!-- Left Editorial Content & Nearby Supply Region -->
+    <div class="lg:col-span-7 space-y-10">
+      <div class="space-y-4 max-w-2xl">
+        <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal leading-snug">
+          {p.introHeading}
+        </h2>
+        <div class="space-y-3.5 text-base text-ink-secondary leading-relaxed">
+          {p.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+
+      <!-- Nearby Supply Region Grid -->
+      <div class="border-t-2 border-charcoal pt-6 space-y-5">
+        <div class="space-y-1.5">
+          <h2 class="text-2xl font-semibold text-charcoal">{p.regionHeading}</h2>
+          <p class="text-sm sm:text-base text-ink-secondary">{p.regionIntro}</p>
+        </div>
+
+        <ul class="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-rule">
+          {p.regions.map((region, idx) => (
+            <li class="border-r border-b border-rule bg-ivory/40 p-4 sm:p-5 flex items-start gap-3">
+              <MapPin class={`w-4 h-4 shrink-0 mt-1 ${idx === 0 ? 'text-brick' : 'text-charcoal/70'}`} aria-hidden="true" />
+              <div class="min-w-0">
+                {idx === 0 ? (
+                  <a
+                    href={getLocalizedPath('/areas-we-serve/gohana/', lang)}
+                    class="font-semibold text-charcoal hover:text-brick underline underline-offset-4 text-sm sm:text-base leading-snug"
+                  >
+                    {region.name}
+                  </a>
+                ) : (
+                  <p class="font-semibold text-charcoal text-sm sm:text-base leading-snug">
+                    {region.name}
+                  </p>
+                )}
+                {region.detail && (
+                  <p class="text-xs text-muted mt-1">{region.detail}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <p class="text-sm italic text-ink-secondary border-l-2 border-brick pl-4 py-1 leading-relaxed bg-ivory/50 pr-3">
+          {p.regionNote}
+        </p>
+      </div>
+
+      <!-- Schematic Regional Supply Map (no fake GPS coordinates or fake branch offices) -->
+      <div class="border border-rule bg-ivory/50 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold text-charcoal">
+            {lang === 'hi' ? 'क्षेत्रीय आपूर्ति मानचित्र (सांकेतिक)' : 'Regional Supply Overview (Schematic)'}
+          </h2>
+          <span class="text-[0.68rem] uppercase tracking-[0.08em] text-muted">
+            {lang === 'hi' ? 'दिशात्मक आरेख · सटीक दूरी नहीं' : 'Directional diagram · not to scale'}
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 640 360"
+          role="img"
+          aria-label={lang === 'hi'
+            ? 'काल्हपा, गोहाना भट्ठा केंद्र से सफीदों, पानीपत, जींद, जुलाना, रोहतक और सोनीपत आसपास के पूछताछ क्षेत्रों का सांकेतिक आरेख'
+            : 'Schematic regional diagram showing our Kahlpa, Gohana kiln and surrounding enquiry areas of Safidon, Panipat, Jind, Julana, Rohtak, and Sonipat'}
+          class="w-full h-auto bg-white border border-rule rounded-[2px]"
+        >
+          <!-- Subtle compass crosshairs -->
+          <line x1="320" y1="20" x2="320" y2="340" stroke="#e5dfd5" stroke-width="1" />
+          <line x1="40" y1="180" x2="600" y2="180" stroke="#e5dfd5" stroke-width="1" />
+          <text x="320" y="16" text-anchor="middle" font-size="10" fill="#635f59" font-family="Inter, sans-serif">N</text>
+          <text x="320" y="354" text-anchor="middle" font-size="10" fill="#635f59" font-family="Inter, sans-serif">S</text>
+          <text x="26" y="184" text-anchor="middle" font-size="10" fill="#635f59" font-family="Inter, sans-serif">W</text>
+          <text x="614" y="184" text-anchor="middle" font-size="10" fill="#635f59" font-family="Inter, sans-serif">E</text>
+
+          <!-- Dashed enquiry links from Gohana kiln -->
+          <line x1="320" y1="180" x2="225" y2="78" stroke="#963c2c" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+          <line x1="320" y1="180" x2="455" y2="90" stroke="#963c2c" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+          <line x1="320" y1="180" x2="115" y2="140" stroke="#963c2c" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+          <line x1="320" y1="180" x2="155" y2="255" stroke="#963c2c" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+          <line x1="320" y1="180" x2="295" y2="295" stroke="#963c2c" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+          <line x1="320" y1="180" x2="505" y2="245" stroke="#963c2c" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+
+          <!-- Surrounding enquiry market nodes (hollow charcoal dots — NOT branches) -->
+          <g fill="#252421" font-family="Inter, Noto Sans Devanagari, sans-serif">
+            <circle cx="225" cy="78" r="6" fill="#ffffff" stroke="#252421" stroke-width="2" />
+            <text x="225" y="62" text-anchor="middle" font-size="13" font-weight="600">{lang === 'hi' ? 'सफीदों' : 'Safidon'}</text>
+
+            <circle cx="455" cy="90" r="6" fill="#ffffff" stroke="#252421" stroke-width="2" />
+            <text x="455" y="74" text-anchor="middle" font-size="13" font-weight="600">{lang === 'hi' ? 'पानीपत' : 'Panipat'}</text>
+
+            <circle cx="115" cy="140" r="6" fill="#ffffff" stroke="#252421" stroke-width="2" />
+            <text x="115" y="124" text-anchor="middle" font-size="13" font-weight="600">{lang === 'hi' ? 'जींद' : 'Jind'}</text>
+
+            <circle cx="155" cy="255" r="6" fill="#ffffff" stroke="#252421" stroke-width="2" />
+            <text x="155" y="280" text-anchor="middle" font-size="13" font-weight="600">{lang === 'hi' ? 'जुलाना' : 'Julana'}</text>
+
+            <circle cx="295" cy="295" r="6" fill="#ffffff" stroke="#252421" stroke-width="2" />
+            <text x="295" y="320" text-anchor="middle" font-size="13" font-weight="600">{lang === 'hi' ? 'रोहतक' : 'Rohtak'}</text>
+
+            <circle cx="505" cy="245" r="6" fill="#ffffff" stroke="#252421" stroke-width="2" />
+            <text x="505" y="270" text-anchor="middle" font-size="13" font-weight="600">{lang === 'hi' ? 'सोनीपत' : 'Sonipat'}</text>
+          </g>
+
+          <!-- Actual verified kiln hub -->
+          <circle cx="320" cy="180" r="17" fill="#963c2c" opacity="0.14" />
+          <circle cx="320" cy="180" r="9" fill="#963c2c" />
+          <rect x="234" y="198" width="172" height="36" rx="2" fill="#252421" />
+          <text x="320" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff" font-family="Inter, Noto Sans Devanagari, sans-serif">
+            {lang === 'hi' ? 'हनुमान भट्ठा कंपनी' : 'Hanuman Bhatta Kiln'}
+          </text>
+          <text x="320" y="228" text-anchor="middle" font-size="9.5" fill="#e8e3da" font-family="Inter, Noto Sans Devanagari, sans-serif">
+            {lang === 'hi' ? 'काल्हपा, गोहाना (131301)' : 'Kahlpa, Gohana (131301)'}
+          </text>
+        </svg>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-secondary">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-brick inline-block" aria-hidden="true"></span>
+              <span>{lang === 'hi' ? 'वास्तविक भट्ठा स्थल' : 'Verified kiln location'}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-charcoal inline-block" aria-hidden="true"></span>
+              <span>{lang === 'hi' ? 'पूछताछ क्षेत्र (कोई शाखा नहीं)' : 'Enquiry area (not a branch)'}</span>
+            </span>
+          </div>
+          <a
+            href={directionsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-brick hover:underline underline-offset-4"
+          >
+            {lang === 'hi' ? 'गूगल मैप्स पर भट्ठा देखें →' : 'View kiln on Google Maps →'}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Kiln Photo, Address & Delivery Enquiry -->
+    <aside class="lg:col-span-5 bg-ivory border border-rule overflow-hidden">
+      <ImagePlaceholder
+        src="/images/tractor-trolley-delivery.jpg"
+        alt={p.imageAlt}
+        title={p.baseHeading}
+        width={867}
+        height={1156}
+        aspectClass="aspect-[4/3]"
+        class="object-[50%_52%] border-0 border-b border-rule rounded-none"
+      />
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-[0.1em] text-brick">
+            {p.baseHeading}
+          </p>
+          <p class="font-serif text-xl font-semibold text-charcoal">
+            {BUSINESS_INFO.name[lang]}
+          </p>
+          <address class="not-italic text-sm sm:text-base text-charcoal leading-relaxed">
+            {BUSINESS_INFO.address.lines[lang].map((line, index) => (
+              <>
+                {line}
+                {index < BUSINESS_INFO.address.lines[lang].length - 1 && <br />}
+              </>
+            ))}
+          </address>
+        </div>
+
+        <div class="pt-5 border-t border-rule space-y-3">
+          <h2 class="text-xl font-semibold text-charcoal">{p.checkHeading}</h2>
+          <p class="text-sm text-ink-secondary leading-relaxed">{p.checkText}</p>
+          <p class="text-xs font-semibold text-charcoal">{p.checkCtaNote}</p>
+
+          <div class="flex flex-col gap-2.5 pt-2">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="btn-primary w-full">
+              <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.common.whatsappEnquiry}</span>
+            </a>
+            {isPhoneConfigured && (
+              <a href={phoneHref} class="btn-charcoal w-full">
+                <Phone class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{BUSINESS_INFO.contact.phoneDisplay}</span>
+              </a>
+            )}
+            <a href={directionsHref} target="_blank" rel="noopener noreferrer" class="btn-secondary w-full bg-white">
+              <MapPin class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.common.getDirections}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- Quick Internal Links Strip -->
+<section class="bg-ivory">
+  <div class="site-container py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
+    <p class="font-semibold text-charcoal">{p.nextLinksHeading}</p>
+    <nav aria-label={p.nextLinksHeading} class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <a href={bricksHref} class="text-ink-secondary hover:text-brick underline underline-offset-4">
+        {t.nav.bricks}
+      </a>
+      <a href={priceHref} class="text-ink-secondary hover:text-brick underline underline-offset-4">
+        {t.nav.price}
+      </a>
+      <a href={`${contactHref}#enquiry`} class="inline-flex items-center gap-1 font-medium text-brick hover:underline underline-offset-4">
+        <span>{p.contactFormLink}</span>
+        <ArrowRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      </a>
+    </nav>
+  </div>
+</section>

@@ -1,0 +1,75 @@
+---
+import '@styles/global.css';
+import SeoHead from '@components/SeoHead.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import FloatingActions from '@components/FloatingActions.astro';
+import { getTranslations } from '@i18n/index.js';
+
+const {
+  lang = 'hi',
+  title,
+  description,
+  routePath = '/',
+  canonicalPath,
+  ogImage,
+  noindex = false,
+  includeBusinessSchema = true,
+  structuredData = [],
+} = Astro.props;
+
+const t = getTranslations(lang);
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <SeoHead
+      lang={lang}
+      title={title}
+      description={description}
+      routePath={routePath}
+      canonicalPath={canonicalPath}
+      ogImage={ogImage}
+      noindex={noindex}
+      includeBusinessSchema={includeBusinessSchema}
+      structuredData={structuredData}
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+  </head>
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-charcoal focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:rounded-[2px]"
+    >
+      {t.nav.skipToContent}
+    </a>
+
+    <Header lang={lang} routePath={routePath} />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer lang={lang} routePath={routePath} />
+    <FloatingActions lang={lang} />
+  </body>
+</html>

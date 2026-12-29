@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import GuidesIndexPage from '@components/pages/GuidesIndexPage.astro';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema } from '@lib/seo.js';
+
+const lang = 'hi';
+const t = getTranslations(lang);
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.guides, path: getLocalizedPath('/guides/', lang) },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath="/guides/"
+  canonicalPath="/guides/"
+  title="ईंट खरीद एवं निर्माण गाइड | हनुमान भट्ठा कंपनी, गोहाना"
+  description="अव्वल व लाल पेटी ईंट की पहचान, तुलना, मकान में ईंट अनुमान, भट्ठा प्रक्रिया और आसपास के गाँवों में डिलीवरी से जुड़ी व्यावहारिक जानकारी।"
+  structuredData={[breadcrumbSchema].filter(Boolean)}
+>
+  <GuidesIndexPage lang={lang} />
+</BaseLayout>

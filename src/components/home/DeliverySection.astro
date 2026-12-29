@@ -1,0 +1,110 @@
+---
+import { Phone, MessageCircle, MapPin } from '@lucide/astro';
+import {
+  BUSINESS_INFO,
+  getDirectionsUrl,
+  getPhoneHref,
+  getWhatsAppUrl,
+  isPhoneConfigured,
+  isWhatsAppConfigured,
+} from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const whatsappHref = isWhatsAppConfigured ? getWhatsAppUrl(t.common.whatsappDefaultMessage) : null;
+const contactEnquiryHref = `${getLocalizedPath('/contact/', lang)}#enquiry`;
+const phoneHref = getPhoneHref('#contact');
+const directionsHref = getDirectionsUrl();
+---
+
+<section id="delivery" class="bg-ivory border-b border-rule">
+  <div class="site-container py-14 sm:py-20">
+    <div class="bg-white border border-rule grid grid-cols-1 lg:grid-cols-12">
+      <!-- Tractor-trolley photography slot -->
+      <div class="lg:col-span-6 p-5 sm:p-7 lg:border-r border-b lg:border-b-0 border-rule">
+        <ImagePlaceholder
+          src="/images/tractor-trolley-delivery.jpg"
+          alt={t.delivery.imageAlt}
+          title={t.delivery.imagePlaceholderTitle}
+          spec={t.delivery.imagePlaceholderSpec}
+          badgeLabel={t.common.tempImageLabel}
+          width={867}
+          height={1156}
+          aspectClass="aspect-[4/3]"
+          class="object-[50%_52%]"
+        />
+      </div>
+
+      <!-- Dispatch Copy & Actions -->
+      <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center space-y-6">
+        <div class="space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+            {t.delivery.eyebrow}
+          </p>
+          <h2 class="text-3xl sm:text-[2.15rem] font-semibold text-charcoal">
+            {t.delivery.heading}
+          </h2>
+          <p class="text-base text-ink-secondary leading-relaxed">
+            {t.delivery.subtitle}
+          </p>
+        </div>
+
+        <div class="border-l-2 border-brick pl-4 py-0.5">
+          <p class="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-muted">
+            {t.delivery.locationLabel}
+          </p>
+          <p class="text-sm sm:text-base font-medium text-charcoal mt-0.5">
+            {BUSINESS_INFO.address.formatted[lang]}
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          {isPhoneConfigured && (
+            <a href={phoneHref} class="btn-charcoal w-full sm:w-auto">
+              <Phone class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{BUSINESS_INFO.contact.phoneDisplay}</span>
+            </a>
+          )}
+
+          {whatsappHref ? (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary w-full sm:w-auto"
+            >
+              <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.common.whatsappEnquiry}</span>
+            </a>
+          ) : (
+            <a href={contactEnquiryHref} class="btn-primary w-full sm:w-auto">
+              <span>{t.form.submit}</span>
+            </a>
+          )}
+
+          <a
+            href={directionsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary w-full sm:w-auto"
+          >
+            <MapPin class="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{t.common.getDirections}</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <p>{t.delivery.note}</p>
+          <a
+            href={getLocalizedPath('/areas-we-serve/', lang)}
+            class="font-medium text-brick hover:underline underline-offset-4 shrink-0"
+          >
+            {t.nav.areas} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

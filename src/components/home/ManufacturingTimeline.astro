@@ -1,0 +1,139 @@
+---
+import { HOMEPAGE_PROCESS_STEPS, PROCESS_STEP_IMAGES } from '@lib/business.js';
+import { getTranslations } from '@i18n/index.js';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+---
+
+<section id="manufacturing" class="bg-white border-b border-rule">
+  <div class="site-container py-14 sm:py-20">
+    <div class="max-w-2xl space-y-2 mb-10 sm:mb-14">
+      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+        {t.process.eyebrow}
+      </p>
+      <h2 class="text-3xl sm:text-4xl font-semibold text-charcoal">
+        {t.process.heading}
+      </h2>
+      <p class="text-base text-ink-secondary">
+        {t.process.subtitle}
+      </p>
+    </div>
+
+    <!-- Large Desktop (1280px+): Full 7-step horizontal timeline with continuous top rail -->
+    <div class="hidden xl:block relative">
+      <div class="absolute top-3.5 left-0 right-0 h-px bg-rule-strong" aria-hidden="true"></div>
+      <ol class="grid grid-cols-7 gap-4 relative">
+        {HOMEPAGE_PROCESS_STEPS.map((key, index) => {
+          const step = t.process.steps[key];
+          const photo = PROCESS_STEP_IMAGES[key] || null;
+          const num = String(index + 1).padStart(2, '0');
+          return (
+            <li class="flex flex-col min-w-0">
+              <div class="flex items-center mb-4">
+                <span class="w-7 h-7 bg-charcoal text-white text-[0.7rem] font-semibold flex items-center justify-center rounded-[2px] border border-charcoal relative z-10">
+                  {num}
+                </span>
+              </div>
+              <ImagePlaceholder
+                src={photo?.src || null}
+                alt={`${step.title} — ${t.site.name}`}
+                title={step.imagePlaceholder}
+                badgeLabel={t.common.compactPhotoLabel}
+                width={photo?.width || 400}
+                height={photo?.height || 300}
+                aspectClass="aspect-[4/3]"
+                class={photo?.objectClass || ''}
+                compact={true}
+              />
+              <h3 class="font-serif text-[0.98rem] font-semibold text-charcoal mt-3 leading-snug">
+                {step.title}
+              </h3>
+              <p class="text-xs text-ink-secondary mt-1.5 leading-relaxed">
+                {step.description}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+
+    <!-- Tablet & Compact Laptop (768px–1279px): Balanced 2/3-column editorial grid -->
+    <ol class="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:hidden gap-6">
+      {HOMEPAGE_PROCESS_STEPS.map((key, index) => {
+        const step = t.process.steps[key];
+        const photo = PROCESS_STEP_IMAGES[key] || null;
+        const num = String(index + 1).padStart(2, '0');
+        return (
+          <li class="border-t-2 border-charcoal/85 pt-4 flex flex-col gap-3 min-w-0">
+            <span class="font-sans text-xs font-semibold tracking-[0.12em] text-brick">
+              {num}
+            </span>
+            <ImagePlaceholder
+              src={photo?.src || null}
+              alt={`${step.title} — ${t.site.name}`}
+              title={step.imagePlaceholder}
+              badgeLabel={t.common.compactPhotoLabel}
+              width={photo?.width || 400}
+              height={photo?.height || 300}
+              aspectClass="aspect-[4/3]"
+              class={photo?.objectClass || ''}
+              compact={true}
+            />
+            <div>
+              <h3 class="font-serif text-lg font-semibold text-charcoal leading-snug">
+                {step.title}
+              </h3>
+              <p class="text-sm text-ink-secondary mt-1 leading-relaxed">
+                {step.description}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+
+    <!-- Mobile (<768px): Clean vertical timeline -->
+    <ol class="md:hidden relative border-l border-rule-strong ml-3.5 space-y-6">
+      {HOMEPAGE_PROCESS_STEPS.map((key, index) => {
+        const step = t.process.steps[key];
+        const photo = PROCESS_STEP_IMAGES[key] || null;
+        const num = String(index + 1).padStart(2, '0');
+        return (
+          <li class="pl-7 relative">
+            <span
+              class="absolute -left-3.5 top-0 w-7 h-7 bg-charcoal text-white text-[0.7rem] font-semibold flex items-center justify-center rounded-[2px]"
+              aria-hidden="true"
+            >
+              {num}
+            </span>
+            <div class="grid grid-cols-12 gap-3.5 items-start">
+              <div class="col-span-5 sm:col-span-4">
+                <ImagePlaceholder
+                  src={photo?.src || null}
+                  alt={`${step.title} — ${t.site.name}`}
+                  title={step.imagePlaceholder}
+                  badgeLabel={t.common.compactPhotoLabel}
+                  width={photo?.width || 400}
+                  height={photo?.height || 300}
+                  aspectClass="aspect-[4/3]"
+                  class={photo?.objectClass || ''}
+                  compact={true}
+                />
+              </div>
+              <div class="col-span-7 sm:col-span-8 pt-0.5">
+                <h3 class="font-serif text-base sm:text-lg font-semibold text-charcoal leading-snug">
+                  {step.title}
+                </h3>
+                <p class="text-sm text-ink-secondary mt-1 leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>

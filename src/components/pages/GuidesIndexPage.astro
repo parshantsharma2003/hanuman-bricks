@@ -1,0 +1,66 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import { getPublishedGuides } from '@data/guides.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const guides = getPublishedGuides();
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={lang === 'hi' ? 'व्यावहारिक जानकारी' : 'Buyer Guides'}
+  heading={lang === 'hi' ? 'ईंट खरीद और निर्माण गाइड' : 'Brick Buying & Kiln Guides'}
+  subtitle={lang === 'hi'
+    ? 'अच्छी ईंट की पहचान, अव्वल बनाम लाल पेटी तुलना, भट्ठा प्रक्रिया और गाँवों में डिलीवरी से जुड़ी सरल व उपयोगी जानकारी।'
+    : 'Practical articles on brick quality checks, comparing grades, estimating quantities, and arranging direct kiln delivery.'}
+  breadcrumbs={[{ label: t.nav.guides }]}
+/>
+
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-12 sm:py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {guides.map((guide) => {
+        const href = getLocalizedPath(guide.route, lang);
+        return (
+          <article class="border border-rule bg-ivory/35 flex flex-col">
+            <a href={href} class="block overflow-hidden border-b border-rule">
+              <ImagePlaceholder
+                src={guide.image}
+                alt={guide.title[lang]}
+                title={guide.title[lang]}
+                width={900}
+                height={675}
+                aspectClass="aspect-[4/3]"
+                class="border-0 rounded-none"
+              />
+            </a>
+            <div class="p-5 sm:p-6 flex-1 flex flex-col gap-3">
+              <span class="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-brick">
+                {guide.category[lang]}
+              </span>
+              <h2 class="text-xl font-semibold text-charcoal leading-snug">
+                <a href={href} class="hover:text-brick transition-colors">
+                  {guide.title[lang]}
+                </a>
+              </h2>
+              <p class="text-sm text-ink-secondary leading-relaxed">
+                {guide.excerpt[lang]}
+              </p>
+              <a
+                href={href}
+                class="mt-auto pt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brick hover:underline underline-offset-4"
+              >
+                <span>{lang === 'hi' ? 'गाइड पढ़ें' : 'Read guide'}</span>
+                <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>

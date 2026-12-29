@@ -1,0 +1,44 @@
+---
+import { QUALITY_POINT_KEYS } from '@lib/business.js';
+import { getTranslations } from '@i18n/index.js';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+---
+
+<section class="bg-ivory border-b border-rule">
+  <div class="site-container py-14 sm:py-20">
+    <div class="max-w-2xl space-y-2 mb-10 sm:mb-12">
+      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+        {t.whyChoose.eyebrow}
+      </p>
+      <h2 class="text-3xl sm:text-4xl font-semibold text-charcoal">
+        {t.whyChoose.heading}
+      </h2>
+      <p class="text-base text-ink-secondary">
+        {t.whyChoose.subtitle}
+      </p>
+    </div>
+
+    <!-- Restrained editorial ledger — zero fake metrics or oversized icons -->
+    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
+      {QUALITY_POINT_KEYS.map((key, index) => {
+        const item = t.whyChoose.items[key];
+        const num = String(index + 1).padStart(2, '0');
+        return (
+          <li class="border-t-2 border-charcoal/85 pt-5 space-y-2">
+            <span class="block font-sans text-xs font-semibold tracking-[0.12em] text-brick">
+              {num}
+            </span>
+            <h3 class="text-xl font-semibold text-charcoal">
+              {item.title}
+            </h3>
+            <p class="text-sm sm:text-[0.95rem] text-ink-secondary leading-relaxed">
+              {item.description}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AreasWeServePage from '@components/pages/AreasWeServePage.astro';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema } from '@lib/seo.js';
+
+const lang = 'hi';
+const t = getTranslations(lang);
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.areas, path: getLocalizedPath('/areas-we-serve/', lang) },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath="/areas-we-serve/"
+  canonicalPath="/areas-we-serve/"
+  title={t.pages.areas.seoTitle}
+  description={t.pages.areas.seoDescription}
+  ogImage="/images/tractor-trolley-delivery.jpg"
+  structuredData={[breadcrumbSchema].filter(Boolean)}
+>
+  <AreasWeServePage lang={lang} />
+</BaseLayout>

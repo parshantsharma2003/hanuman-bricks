@@ -1,0 +1,190 @@
+---
+import {
+  BUSINESS_INFO,
+  FEATURED_PRODUCTS,
+  FOOTER_NAV_ITEMS,
+  formatINR,
+  getDirectionsUrl,
+  getPhoneHref,
+  getWhatsAppUrl,
+  isPhoneConfigured,
+  isWhatsAppConfigured,
+} from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+const {
+  lang = 'hi',
+  routePath = '/',
+} = Astro.props;
+
+const t = getTranslations(lang);
+const year = new Date().getFullYear();
+const whatsappHref = getWhatsAppUrl(t.common.whatsappDefaultMessage);
+const contactPageHref = getLocalizedPath('/contact/', lang);
+const phoneHref = getPhoneHref(contactPageHref);
+const directionsHref = getDirectionsUrl();
+---
+
+<footer class="mt-auto bg-charcoal text-[#e8e3da] border-t-[3px] border-brick pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+  <div class="site-container py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+    <!-- Brand -->
+    <div class="lg:col-span-4 space-y-4">
+      <div>
+        <p class="font-serif text-xl font-semibold text-white">
+          {BUSINESS_INFO.name[lang]}
+        </p>
+        <p class="text-xs uppercase tracking-[0.09em] text-[#c7c0b5] mt-1">
+          {BUSINESS_INFO.category[lang]}
+        </p>
+      </div>
+      <p class="text-sm text-[#d4cec4] max-w-sm leading-relaxed">
+        {t.footer.aboutText}
+      </p>
+      <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#d4cec4]">
+        <LanguageSwitcher lang={lang} routePath={routePath} tone="dark" />
+      </div>
+      <div class="pt-1">
+        <p class="text-[0.68rem] uppercase tracking-[0.1em] text-[#b8b0a3] mb-2">
+          {t.footer.socialHeading}
+        </p>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+          <a
+            href={BUSINESS_INFO.social.facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#e8e3da] hover:text-white underline underline-offset-4 inline-flex items-center min-h-[32px]"
+          >
+            Facebook
+          </a>
+          <a
+            href={BUSINESS_INFO.social.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#e8e3da] hover:text-white underline underline-offset-4 inline-flex items-center min-h-[32px]"
+          >
+            Instagram
+          </a>
+          <a
+            href={BUSINESS_INFO.social.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#e8e3da] hover:text-white underline underline-offset-4 inline-flex items-center min-h-[32px]"
+          >
+            YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <div class="lg:col-span-3">
+      <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.1em] text-[#c7c0b5] mb-4">
+        {t.footer.navHeading}
+      </h2>
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        {FOOTER_NAV_ITEMS.map((item) => (
+          <li>
+            <a
+              href={getLocalizedPath(item.path, lang)}
+              class="text-[#e8e3da] hover:text-white hover:underline transition-colors inline-flex items-center min-h-[32px]"
+            >
+              {t.nav[item.key]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Products -->
+    <div class="lg:col-span-2">
+      <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.1em] text-[#c7c0b5] mb-4">
+        {t.footer.productsHeading}
+      </h2>
+      <ul class="space-y-3 text-sm">
+        {FEATURED_PRODUCTS.map((product) => (
+            <li class="border-b border-white/10 pb-2.5 last:border-b-0 last:pb-0">
+              <a
+                href={getLocalizedPath(product.route, lang)}
+                class="font-medium text-white hover:underline"
+              >
+                {product.name[lang]}
+              </a>
+              <p class="text-xs text-[#c7c0b5] mt-0.5">
+                {product.gradeLabel[lang]} · {formatINR(product.pricePerBrick, t.locale)} {t.common.perBrick}
+              </p>
+            </li>
+          ))}
+        <li>
+          <a href={getLocalizedPath('/bricks/', lang)} class="text-xs text-[#f0c7be] hover:text-white underline underline-offset-4">
+            {t.common.viewAllVarieties}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Address & Contact Options -->
+    <div class="lg:col-span-3">
+      <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.1em] text-[#c7c0b5] mb-4">
+        {t.footer.locationHeading}
+      </h2>
+      <address class="not-italic text-sm text-[#e8e3da] space-y-2 leading-relaxed">
+        <p>
+          {BUSINESS_INFO.address.lines[lang].map((line, index) => (
+            <>
+              {line}
+              {index < BUSINESS_INFO.address.lines[lang].length - 1 && <br />}
+            </>
+          ))}
+        </p>
+      </address>
+
+      <div class="mt-4 flex flex-col items-start gap-2 text-sm">
+        {isPhoneConfigured && (
+          <a
+            href={phoneHref}
+            class="text-[#e8e3da] hover:text-white underline underline-offset-4 inline-flex items-center min-h-[32px]"
+          >
+            {BUSINESS_INFO.contact.phoneDisplay}
+          </a>
+        )}
+        {isWhatsAppConfigured && (
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#e8e3da] hover:text-white underline underline-offset-4 inline-flex items-center min-h-[32px]"
+          >
+            {t.common.whatsappEnquiry}
+          </a>
+        )}
+        <a
+          href={directionsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[#e8e3da] hover:text-white underline underline-offset-4 inline-flex items-center min-h-[32px]"
+        >
+          {t.common.getDirections}
+        </a>
+      </div>
+
+      {!isPhoneConfigured && (
+        <p class="text-xs text-[#b8b0a3] mt-3">
+          {t.footer.contactPending}
+        </p>
+      )}
+    </div>
+  </div>
+
+  <!-- Copyright Bar -->
+  <div class="border-t border-white/10">
+    <div class="site-container py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#b8b0a3]">
+      <p>
+        © {year} {BUSINESS_INFO.name[lang]}. {t.footer.rights}
+      </p>
+      <p>
+        {BUSINESS_INFO.address.eyebrow[lang]}
+      </p>
+    </div>
+  </div>
+</footer>

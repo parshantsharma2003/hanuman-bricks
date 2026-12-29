@@ -1,0 +1,25 @@
+{
+  "name": "hanuman-bhatta-company",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website rebuild for Hanuman Bhatta Company, Gohana, Haryana",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@lucide/astro": "^1.96.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

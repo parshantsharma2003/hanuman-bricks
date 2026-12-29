@@ -1,0 +1,167 @@
+---
+import '@styles/global.css';
+import { BUSINESS_INFO } from '@lib/business.js';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin Login | {BUSINESS_INFO.name.en}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-ivory text-charcoal min-h-screen flex items-center justify-center p-4">
+    <main class="w-full max-w-md">
+      <div class="bg-white border border-rule-strong p-6 sm:p-8 space-y-6">
+        <div class="space-y-2 border-b border-rule pb-5">
+          <div class="flex items-center gap-2.5">
+            <svg width="26" height="20" viewBox="0 0 34 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="0" y="0" width="16" height="7" fill="#963C2C" />
+              <rect x="18" y="0" width="16" height="7" fill="#7A2F22" />
+              <rect x="0" y="9.5" width="7" height="7" fill="#7A2F22" />
+              <rect x="9" y="9.5" width="16" height="7" fill="#963C2C" />
+              <rect x="27" y="9.5" width="7" height="7" fill="#7A2F22" />
+              <rect x="0" y="19" width="16" height="7" fill="#252421" />
+              <rect x="18" y="19" width="16" height="7" fill="#963C2C" />
+            </svg>
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+              Admin Console
+            </p>
+          </div>
+          <h1 class="font-serif text-2xl font-semibold text-charcoal">
+            {BUSINESS_INFO.name.en}
+          </h1>
+          <p class="text-sm text-ink-secondary">
+            Sign in with your authorized administrator email and password.
+          </p>
+        </div>
+
+        <div id="login-banner" role="alert" class="hidden border px-4 py-3 text-sm leading-relaxed"></div>
+
+        <form id="admin-login-form" novalidate class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="admin-email" class="block text-sm font-medium text-charcoal">
+              Email Address
+            </label>
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="name@domain.com"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal focus:bg-white focus:border-brick"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="admin-password" class="block text-sm font-medium text-charcoal">
+              Password
+            </label>
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter password"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal focus:bg-white focus:border-brick"
+            />
+          </div>
+
+          <button type="submit" id="login-submit" class="btn-primary w-full cursor-pointer">
+            Sign In
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-rule flex items-center justify-between text-xs text-muted">
+          <span>No public registration.</span>
+          <a href="/" class="text-charcoal hover:text-brick underline underline-offset-4">
+            Back to Website
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      import { isSupabaseConfigured, supabaseConfigIssues } from '@lib/supabase.js';
+      import { getAdminMembership, getSession, signInAdmin } from '@lib/auth.js';
+
+      const banner = document.getElementById('login-banner');
+      const form = document.getElementById('admin-login-form');
+      const submitBtn = document.getElementById('login-submit');
+
+      function showBanner(message, variant = 'error') {
+        if (!banner) return;
+        banner.className =
+          variant === 'error'
+            ? 'border border-brick bg-brick-tint text-brick px-4 py-3 text-sm leading-relaxed'
+            : 'border border-charcoal/40 bg-ivory text-charcoal px-4 py-3 text-sm leading-relaxed';
+        banner.textContent = message;
+        banner.classList.remove('hidden');
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reason') === 'expired') {
+        showBanner('Please sign in to access the administrator dashboard.', 'info');
+      } else if (params.get('reason') === 'logged_out') {
+        showBanner('You have been securely logged out.', 'info');
+      }
+
+      if (!isSupabaseConfigured) {
+        showBanner(
+          `Supabase is not configured in this environment (${supabaseConfigIssues.join(' ')}). Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY first. See SUPABASE_SETUP.md.`,
+          'error'
+        );
+        if (submitBtn) submitBtn.disabled = true;
+      } else {
+        // Redirect already-authorized administrators directly to /admin/
+        (async () => {
+          const { session } = await getSession();
+          if (session) {
+            const { isAdmin } = await getAdminMembership();
+            if (isAdmin) window.location.replace('/admin/');
+          }
+        })();
+      }
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!isSupabaseConfigured) return;
+
+        const fd = new FormData(form);
+        const email = String(fd.get('email') || '').trim();
+        const password = String(fd.get('password') || '');
+
+        if (!email || !password) {
+          showBanner('Please enter both your email address and password.', 'error');
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Signing in...';
+        }
+
+        const { error } = await signInAdmin(email, password);
+        if (error) {
+          showBanner(error.message || 'Sign in failed. Please check your credentials.', 'error');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
+          }
+          return;
+        }
+
+        window.location.replace('/admin/');
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { ArrowLeft } from '@lucide/astro';
+---
+
+<BaseLayout
+  lang="hi"
+  routePath="/"
+  title="पृष्ठ नहीं मिला (404) | हनुमान भट्ठा कंपनी"
+  description="मांगा गया पृष्ठ उपलब्ध नहीं है। हनुमान भट्ठा कंपनी की मुख्य वेबसाइट पर लौटें।"
+  noindex={true}
+  includeBusinessSchema={false}
+>
+  <section class="site-container py-20 sm:py-28 max-w-2xl space-y-6">
+    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-brick">404</p>
+    <h1 class="text-3xl sm:text-5xl font-semibold text-charcoal">
+      यह पृष्ठ नहीं मिला
+    </h1>
+    <p class="text-base text-ink-secondary leading-relaxed">
+      आप जिस पते को खोलने की कोशिश कर रहे हैं, वह उपलब्ध नहीं है या बदल दिया गया है।
+    </p>
+    <p class="text-sm text-muted border-t border-rule pt-4" lang="en">
+      The page you are looking for could not be found. Return to the Hanuman Bhatta Company homepage or browse our bricks.
+    </p>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <a href="/" class="btn-primary">
+        <ArrowLeft class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>हिंदी होमपेज</span>
+      </a>
+      <a href="/en/" class="btn-secondary">English Home</a>
+      <a href="/bricks/" class="btn-secondary">हमारी ईंटें</a>
+      <a href="/contact/#enquiry" class="btn-secondary">संपर्क करें</a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,394 @@
+---
+import { ArrowLeft, ArrowRight, MessageCircle, Phone, AlertTriangle } from '@lucide/astro';
+import {
+  PRODUCT_CATEGORIES,
+  TECHNICAL_DISCLAIMER,
+  getProductById,
+  getRelatedProducts,
+} from '@data/products.js';
+import {
+  BUSINESS_INFO,
+  formatINR,
+  getPhoneHref,
+  getWhatsAppUrl,
+  isPhoneConfigured,
+  isWhatsAppConfigured,
+} from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+import BrickCalculator from '@components/BrickCalculator.astro';
+
+const { lang = 'hi', productId } = Astro.props;
+const t = getTranslations(lang);
+const d = t.pages.productDetail;
+
+const product = getProductById(productId);
+if (!product) {
+  throw new Error(`Product not found for id: ${productId}`);
+}
+const categoryMeta = PRODUCT_CATEGORIES.find(
+  (c) => c.id === product.category || (c.matchCategories || []).includes(product.category)
+);
+const isRoofing = product.category === 'roofing';
+const relatedProducts = getRelatedProducts(product.id, 3);
+const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+
+const name = product.name[lang];
+const altLangName = lang === 'hi' ? product.name.en : product.name.hi;
+const gradeLabel = product.gradeLabel[lang];
+const pendingSpecLabel = lang === 'hi' ? 'पुष्टि लंबित' : 'To be confirmed';
+const tileUnitLabel = lang === 'hi' ? 'प्रति टाइल' : 'per tile';
+const tilesPer100Label = lang === 'hi' ? 'प्रति 100 टाइल' : 'per 100 tiles';
+const mfgMethodLabels = {
+  handmade: lang === 'hi' ? 'हाथ से निर्मित (हैंडमेड)' : 'Handmade',
+  machine_made: lang === 'hi' ? 'मशीन से निर्मित' : 'Machine-made',
+  other: lang === 'hi' ? 'अन्य विधि' : 'Other method',
+};
+const enquiryMessage = isRoofing
+  ? hasPrice
+    ? (lang === 'hi'
+        ? `नमस्ते हनुमान भट्ठा कंपनी, मुझे ${name} (${formatINR(product.pricePerBrick, t.locale)} ${tileUnitLabel}) के बारे में पूछताछ करनी है।`
+        : `Hello Hanuman Bhatta Company, I would like to enquire about ${name} (${formatINR(product.pricePerBrick, t.locale)} ${tileUnitLabel}).`)
+    : (lang === 'hi'
+        ? `नमस्ते हनुमान भट्ठा कंपनी, मुझे ${name} (खपरैल / टेराकोटा रूफिंग टाइल्स) की कीमत, आकार और उपलब्धता के बारे में पूछताछ करनी है।`
+        : `Hello Hanuman Bhatta Company, I would like to enquire about ${name} (Khaprail / Terracotta Roofing Tiles) pricing, dimensions, and availability.`)
+  : hasPrice
+    ? `${t.common.productWhatsappPrefix} ${name} (${gradeLabel} - ${formatINR(product.pricePerBrick, t.locale)} ${t.common.perBrick})${lang === 'hi' ? ' ' : ''}${t.common.productWhatsappSuffix}`
+    : `${t.common.productWhatsappPrefix} ${name} (${gradeLabel})${lang === 'hi' ? ' ' : ''}${t.common.productWhatsappSuffix}`;
+const whatsappHref = isWhatsAppConfigured ? getWhatsAppUrl(enquiryMessage) : null;
+const contactHref = getLocalizedPath('/contact/', lang);
+const productEnquiryHref = `${contactHref}?product=${encodeURIComponent(product.slug)}#enquiry`;
+const phoneHref = getPhoneHref(contactHref);
+const bricksHref = getLocalizedPath('/bricks/', lang);
+const priceHref = getLocalizedPath('/brick-price/', lang);
+const homeHref = getLocalizedPath('/', lang);
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={`${categoryMeta ? categoryMeta.title[lang] + ' · ' : ''}${gradeLabel}`}
+  heading={name}
+  subtitle={product.shortDescription[lang]}
+  breadcrumbs={[
+    { label: t.nav.bricks, href: bricksHref },
+    { label: name },
+  ]}
+/>
+
+<!-- Product Primary Band -->
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-10 sm:py-16">
+    <a
+      href={bricksHref}
+      class="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-brick mb-6 min-h-[40px]"
+    >
+      <ArrowLeft class="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span>{d.backToCatalog}</span>
+    </a>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <!-- Authentic Product Photo Slot -->
+      <div class="lg:col-span-6">
+        <ImagePlaceholder
+          src={product.image}
+          alt={product.imageAlt[lang]}
+          title={product.imagePlaceholder.title[lang]}
+          spec={product.imagePlaceholder.spec[lang]}
+          badgeLabel={t.common.tempImageLabel}
+          width={900}
+          height={675}
+          aspectClass="aspect-[4/3]"
+          eager={true}
+        />
+      </div>
+
+      <!-- Pricing / Contact for Price & Actions -->
+      <div class="lg:col-span-6 space-y-6" data-live-product={product.slug}>
+        <div class={`border p-5 sm:p-7 space-y-3 ${isRoofing ? 'border-brick/45 bg-[#fcf9f4] border-t-[4px] border-t-brick' : 'border-rule-strong bg-ivory'}`}>
+          {hasPrice ? (
+            <>
+              <p class="text-xs font-semibold uppercase tracking-[0.1em] text-muted">{d.rateLabel}</p>
+              <div class="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+                <div>
+                  <span data-live-field="pricePerBrick" class="font-serif text-4xl sm:text-[2.75rem] font-semibold text-charcoal">
+                    {formatINR(product.pricePerBrick, t.locale)}
+                  </span>
+                  <span class="text-sm text-muted ml-1.5">{isRoofing ? tileUnitLabel : t.common.perBrick}</span>
+                </div>
+                {isRoofing ? (
+                  product.pricePer100 != null && (
+                    <p class="text-base sm:text-lg font-medium text-charcoal bg-white border border-rule px-3.5 py-1.5 rounded-[2px]">
+                      <span>{formatINR(product.pricePer100, t.locale)}</span>
+                      <span class="text-sm font-normal text-muted ml-1">{tilesPer100Label}</span>
+                    </p>
+                  )
+                ) : (
+                  <p class="text-base sm:text-lg font-medium text-charcoal bg-white border border-rule px-3.5 py-1.5 rounded-[2px]">
+                    <span data-live-field="pricePerThousand">{formatINR(product.pricePerThousand, t.locale)}</span>
+                    <span class="text-sm font-normal text-muted ml-1">{t.common.perThousand}</span>
+                  </p>
+                )}
+              </div>
+              <p class="text-xs text-muted">{t.common.initialRateNote}</p>
+            </>
+          ) : (
+            <>
+              <p class="text-xs font-semibold uppercase tracking-[0.1em] text-brick">
+                {isRoofing ? (lang === 'hi' ? 'छत निर्माण सामग्री · कीमत' : 'Roofing Materials · Price') : t.common.price}
+              </p>
+              <p class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal">
+                {t.common.contactForPrice}
+              </p>
+              <p class="text-xs text-ink-secondary">
+                {isRoofing
+                  ? (lang === 'hi'
+                      ? 'लाल मिट्टी की छत वाली टाइलों की कीमत, आकार और उपलब्धता के लिए कृपया पूछताछ करें।'
+                      : 'Pricing per tile is not confirmed online. Please submit an enquiry with your required quantity in pieces.')
+                  : (lang === 'hi'
+                      ? 'इस सामग्री की कीमत अभी निश्चित नहीं की गई है। आज के भाव और उपलब्धता के लिए कृपया पूछताछ करें।'
+                      : 'Pricing for this variety is not confirmed online. Please submit an enquiry or contact us directly for current rates.')}
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* Metadata strip — Roofing Tile Specs vs Brick Specs */}
+        {isRoofing ? (
+          <div class="space-y-4">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-y border-rule py-4 text-sm">
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{t.common.categoryLabel}</dt>
+                <dd class="text-charcoal font-medium mt-0.5">{product.categoryLabel?.[lang] || gradeLabel}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'सामग्री' : 'Material'}</dt>
+                <dd class="text-charcoal font-medium mt-0.5">{product.material?.[lang] || pendingSpecLabel}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'रंग' : 'Colour'}</dt>
+                <dd class="text-charcoal mt-0.5">{product.colour?.[lang] || product.appearance[lang]}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'निर्माण विधि' : 'Manufacturing Method'}</dt>
+                <dd class="text-charcoal mt-0.5">
+                  {product.manufacturingMethod
+                    ? (mfgMethodLabels[product.manufacturingMethod] || product.manufacturingMethod)
+                    : pendingSpecLabel}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'टाइल प्रोफ़ाइल / प्रकार' : 'Tile Profile / Type'}</dt>
+                <dd class="text-charcoal mt-0.5">{product.tileProfile || pendingSpecLabel}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'आकार (डायमेंशन)' : 'Dimensions'}</dt>
+                <dd class="text-charcoal mt-0.5">{product.dimensions || pendingSpecLabel}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'वज़न प्रति टाइल' : 'Weight per Tile'}</dt>
+                <dd class="text-charcoal mt-0.5">{product.weightPerTile || pendingSpecLabel}</dd>
+              </div>
+              <div>
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'फिनिश' : 'Finish'}</dt>
+                <dd class="text-charcoal mt-0.5">{product.finish?.[lang] || pendingSpecLabel}</dd>
+              </div>
+              {product.minOrderQuantity != null && (
+                <div>
+                  <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'न्यूनतम ऑर्डर मात्रा' : 'Minimum Order Quantity'}</dt>
+                  <dd class="text-charcoal mt-0.5">{product.minOrderQuantity} {product.unitLabel?.[lang] || 'pieces'}</dd>
+                </div>
+              )}
+              <div class="sm:col-span-2">
+                <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{lang === 'hi' ? 'इंस्टॉलेशन जानकारी' : 'Installation Information'}</dt>
+                <dd class="text-charcoal mt-0.5 leading-relaxed">{product.installationInfo?.[lang] || pendingSpecLabel}</dd>
+              </div>
+            </dl>
+            {product.altNames?.length > 0 && (
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-muted mr-1">
+                  {lang === 'hi' ? 'प्रचलित नाम:' : 'Also known as:'}
+                </span>
+                {product.altNames.map((alt) => (
+                  <span class="text-xs text-charcoal bg-ivory border border-rule px-2 py-0.5 rounded-[2px]">
+                    {alt}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-y border-rule py-4 text-sm">
+            <div>
+              <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{t.common.localNameLabel}</dt>
+              <dd class="text-charcoal font-medium mt-0.5">{product.localName[lang]} ({altLangName})</dd>
+            </div>
+            <div>
+              <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{t.common.firingConditionLabel}</dt>
+              <dd class="text-charcoal font-medium mt-0.5">{product.firingCondition[lang]}</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{t.common.appearanceLabel}</dt>
+              <dd class="text-charcoal mt-0.5">{product.appearance[lang]}</dd>
+            </div>
+          </dl>
+        )}
+
+        <div class="space-y-2.5">
+          <h2 class="text-xl sm:text-2xl font-semibold text-charcoal">{d.overviewHeading}</h2>
+          <p data-live-field="description" class="text-base text-ink-secondary leading-relaxed">{product.description[lang]}</p>
+        </div>
+
+        {product.suitabilityWarning[lang] && (
+          <div role="note" class="bg-brick-tint/60 border border-brick/40 p-4 flex items-start gap-3">
+            <AlertTriangle class="w-5 h-5 text-brick shrink-0 mt-0.5" aria-hidden="true" />
+            <div class="space-y-1">
+              <p class="text-xs font-semibold uppercase tracking-[0.09em] text-brick">
+                {t.common.suitabilityWarningLabel}
+              </p>
+              <p class="text-sm text-charcoal leading-relaxed">{product.suitabilityWarning[lang]}</p>
+            </div>
+          </div>
+        )}
+
+        <div class="pt-2 space-y-3">
+          <p class="text-sm text-ink-secondary">{d.enquiryPrompt}</p>
+          <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+            <a href={productEnquiryHref} class="btn-primary w-full sm:w-auto">
+              {d.enquiryButton}
+            </a>
+            {whatsappHref && (
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="btn-secondary w-full sm:w-auto">
+                <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t.common.whatsappEnquiry}</span>
+              </a>
+            )}
+            {isPhoneConfigured && (
+              <a href={phoneHref} class="btn-charcoal w-full sm:w-auto">
+                <Phone class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{BUSINESS_INFO.contact.phoneDisplay}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Show brick calculator ONLY for confirmed-price brick varieties (never show ₹0 or mix tiles) */}
+    {hasPrice && !isRoofing && (
+      <div class="mt-12 pt-10 border-t border-rule max-w-3xl">
+        <BrickCalculator
+          lang={lang}
+          defaultProductSlug={product.slug}
+          calcId={`product-calc-${product.slug}-${lang}`}
+        />
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- Characteristics, Applications & Buying Information -->
+<section class="bg-ivory border-b border-rule">
+  <div class="site-container py-12 sm:py-16 space-y-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+      <div class="border-t-2 border-charcoal pt-5 space-y-4">
+        <h2 class="text-xl font-semibold text-charcoal">{d.characteristicsHeading}</h2>
+        <ul class="space-y-2.5 text-sm sm:text-base text-charcoal">
+          {product.characteristics[lang].map((point) => (
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 bg-brick mt-2.5 shrink-0" aria-hidden="true"></span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="border-t-2 border-charcoal pt-5 space-y-4">
+        <h2 class="text-xl font-semibold text-charcoal">{d.usesHeading}</h2>
+        <ul class="space-y-2.5 text-sm sm:text-base text-charcoal">
+          {product.applications[lang].map((use) => (
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 bg-brick mt-2.5 shrink-0" aria-hidden="true"></span>
+              <span>{use}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="border-t-2 border-brick pt-5 space-y-4 md:col-span-2 lg:col-span-1">
+        <h2 class="text-xl font-semibold text-charcoal">{d.buyingInfoHeading}</h2>
+        <ul class="space-y-2.5 text-sm text-ink-secondary leading-relaxed">
+          {product.buyingInfo[lang].map((info) => (
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 bg-charcoal/50 mt-2 shrink-0" aria-hidden="true"></span>
+              <span>{info}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    {!isRoofing && (
+      <p class="text-xs text-ink-secondary bg-white border border-rule border-l-2 border-l-charcoal p-4 leading-relaxed max-w-4xl">
+        {TECHNICAL_DISCLAIMER[lang]}
+      </p>
+    )}
+  </div>
+</section>
+
+<!-- Related Products -->
+{relatedProducts.length > 0 && (
+  <section class="bg-white border-b border-rule">
+    <div class="site-container py-12 sm:py-16 space-y-6">
+      <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal">{d.otherProductHeading}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {relatedProducts.map((related) => {
+          const relatedHref = getLocalizedPath(related.route, lang);
+          const relHasPrice = !related.priceOnRequest && related.pricePerBrick != null;
+          return (
+            <article class="border border-rule bg-ivory/40 p-5 flex flex-col gap-3">
+              <span class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-brick">
+                {related.gradeLabel[lang]}
+              </span>
+              <h3 class="text-xl font-semibold text-charcoal">
+                <a href={relatedHref} class="hover:text-brick transition-colors">
+                  {related.name[lang]}
+                </a>
+              </h3>
+              <p class="text-sm font-medium text-charcoal">
+                {relHasPrice
+                  ? `${formatINR(related.pricePerBrick, t.locale)} ${related.category === 'roofing' ? tileUnitLabel : t.common.perBrick}`
+                  : t.common.contactForPrice}
+              </p>
+              <p class="text-xs text-ink-secondary leading-relaxed">{related.shortUse[lang]}</p>
+              <div class="pt-3 mt-auto">
+                <a href={relatedHref} class="btn-secondary !min-h-[40px] !py-1.5 !text-xs w-full bg-white">
+                  <span>{t.common.viewDetails}</span>
+                  <ArrowRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- Internal Links Strip -->
+<section class="bg-ivory">
+  <div class="site-container py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
+    <p class="font-semibold text-charcoal">{d.quickLinksHeading}</p>
+    <nav aria-label={d.quickLinksHeading} class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <a href={homeHref} class="text-ink-secondary hover:text-brick underline underline-offset-4">{t.nav.home}</a>
+      <a href={bricksHref} class="text-ink-secondary hover:text-brick underline underline-offset-4">{t.nav.bricks}</a>
+      <a href={priceHref} class="text-ink-secondary hover:text-brick underline underline-offset-4">{t.nav.price}</a>
+      <a href={contactHref} class="text-ink-secondary hover:text-brick underline underline-offset-4">{t.nav.contact}</a>
+    </nav>
+  </div>
+</section>
+
+<script>
+  import { hydrateLiveProducts } from '@lib/live-products.js';
+  hydrateLiveProducts();
+</script>

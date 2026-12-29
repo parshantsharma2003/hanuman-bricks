@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ManufacturingPage from '@components/pages/ManufacturingPage.astro';
+import { getTranslations } from '@i18n/utils.js';
+
+const t = getTranslations('en');
+---
+
+<BaseLayout
+  lang="en"
+  routePath="/manufacturing/"
+  canonicalPath="/en/manufacturing/"
+  title={t.pages.manufacturing.seoTitle}
+  description={t.pages.manufacturing.seoDescription}
+>
+  <ManufacturingPage lang="en" />
+</BaseLayout>

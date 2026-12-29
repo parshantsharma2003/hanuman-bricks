@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import GuideDetailPage from '@components/pages/GuideDetailPage.astro';
+import { getPublishedGuides } from '@data/guides.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildArticleSchema, buildBreadcrumbSchema } from '@lib/seo.js';
+
+export function getStaticPaths() {
+  return getPublishedGuides().map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const lang = 'en';
+const t = getTranslations(lang);
+const articleSchema = buildArticleSchema({ article: guide, lang, astroSite: Astro.site });
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.guides, path: getLocalizedPath('/guides/', lang) },
+    { name: guide.title[lang], path: getLocalizedPath(guide.route, lang) },
+  ],
+  Astro.site
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath={guide.route}
+  canonicalPath={getLocalizedPath(guide.route, lang)}
+  title={guide.seoTitle[lang]}
+  description={guide.excerpt[lang]}
+  ogImage={guide.image || ''}
+  structuredData={[articleSchema, breadcrumbSchema].filter(Boolean)}
+>
+  <GuideDetailPage lang={lang} guide={guide} />
+</BaseLayout>

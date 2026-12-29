@@ -1,0 +1,544 @@
+---
+import { ArrowRight, MessageCircle, AlertTriangle } from '@lucide/astro';
+import {
+  PRODUCT_CATEGORIES,
+  TECHNICAL_DISCLAIMER,
+  getPublishedProducts,
+  getPublishedProductsByCategory,
+} from '@data/products.js';
+import { formatINR, getWhatsAppUrl, isWhatsAppConfigured } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const p = t.pages.bricks;
+const allProducts = getPublishedProducts();
+const contactHref = getLocalizedPath('/contact/', lang);
+const priceHref = getLocalizedPath('/brick-price/', lang);
+const manufacturingHref = getLocalizedPath('/manufacturing/', lang);
+const generalWhatsappHref = isWhatsAppConfigured ? getWhatsAppUrl(t.common.whatsappDefaultMessage) : null;
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={p.eyebrow}
+  heading={p.heading}
+  subtitle={p.subtitle}
+  breadcrumbs={[{ label: t.nav.bricks }]}
+/>
+
+<!-- Category Jump Bar & Technical Standards Notice -->
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-5 space-y-4">
+    <nav aria-label={t.common.categoryLabel} class="flex flex-wrap gap-2">
+      {PRODUCT_CATEGORIES.map((cat) => (
+        <a
+          href={`#${cat.id}`}
+          class="inline-flex items-center px-3.5 min-h-[40px] border border-rule-strong bg-ivory text-xs sm:text-sm font-medium text-charcoal hover:border-brick hover:text-brick rounded-[2px] transition-colors"
+        >
+          {cat.title[lang]}
+        </a>
+      ))}
+    </nav>
+
+    <p class="text-xs sm:text-[0.82rem] text-ink-secondary bg-ivory border-l-2 border-charcoal pl-3.5 py-2 leading-relaxed max-w-4xl">
+      {TECHNICAL_DISCLAIMER[lang]}
+    </p>
+  </div>
+</section>
+
+<!-- Categorized Industrial Catalogue -->
+{PRODUCT_CATEGORIES.map((category, catIdx) => {
+  const items = getPublishedProductsByCategory(category.id);
+  const bgClass = catIdx % 2 === 0 ? 'bg-ivory' : 'bg-white';
+  return (
+    <section id={category.id} class={`${bgClass} border-b border-rule`}>
+      <div class="site-container py-12 sm:py-16 space-y-8">
+        <div class="max-w-3xl space-y-2 border-b border-rule-strong pb-4">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+            {String(catIdx + 1).padStart(2, '0')} · {category.id === 'regular' ? (lang === 'hi' ? 'श्रेणी अ' : 'Category A') : category.id === 'special' ? (lang === 'hi' ? 'श्रेणी ब' : 'Category B') : (lang === 'hi' ? 'श्रेणी स' : 'Category C')}
+          </p>
+          <h2 class="heading-section font-semibold text-charcoal">{category.title[lang]}</h2>
+          <p class="text-sm sm:text-base text-ink-secondary">{category.subtitle[lang]}</p>
+        </div>
+
+        {/* Distinct industrial layout per category */}
+        {category.id === 'regular' && (
+          <div class="space-y-6">
+            {items.map((product) => {
+              const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+              const detailHref = getLocalizedPath(product.route, lang);
+              const enquiryHref = `${contactHref}?product=${encodeURIComponent(product.slug)}#enquiry`;
+              const waMsg = hasPrice
+                ? `${t.common.productWhatsappPrefix} ${product.name[lang]} (${product.gradeLabel[lang]} - ${formatINR(product.pricePerBrick, t.locale)} ${t.common.perBrick})${lang === 'hi' ? ' ' : ''}${t.common.productWhatsappSuffix}`
+                : `${t.common.productWhatsappPrefix} ${product.name[lang]} (${product.gradeLabel[lang]})${lang === 'hi' ? ' ' : ''}${t.common.productWhatsappSuffix}`;
+              const waHref = isWhatsAppConfigured ? getWhatsAppUrl(waMsg) : null;
+
+              return (
+                <article
+                  data-live-product={product.slug}
+                  class="bg-white border border-rule grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                >
+                  <div class="lg:col-span-4 p-4 sm:p-6 lg:border-r border-b lg:border-b-0 border-rule">
+                    <a href={detailHref} class="block">
+                      <ImagePlaceholder
+                        src={product.image}
+                        alt={product.imageAlt[lang]}
+                        title={product.imagePlaceholder.title[lang]}
+                        spec={product.imagePlaceholder.spec[lang]}
+                        badgeLabel={t.common.tempImageLabel}
+                        width={900}
+                        height={675}
+                        aspectClass="aspect-[4/3]"
+                        compact={true}
+                      />
+                    </a>
+                  </div>
+
+                  <div class="lg:col-span-8 p-5 sm:p-7 flex flex-col justify-between gap-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div class="space-y-1.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span data-live-field="grade" class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-brick border border-brick/40 bg-brick-tint px-2 py-0.5 rounded-[2px]">
+                            {product.gradeLabel[lang]}
+                          </span>
+                          <span class="text-xs text-muted">{product.localName[lang]}</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-[1.7rem] font-semibold text-charcoal">
+                          <a href={detailHref} data-live-field="name" class="hover:text-brick transition-colors">
+                            {product.name[lang]}
+                          </a>
+                        </h3>
+                        <p class="text-xs text-muted">
+                          {lang === 'hi' ? product.name.en : product.name.hi}
+                        </p>
+                      </div>
+
+                      <div class="sm:text-right shrink-0">
+                        {hasPrice ? (
+                          <>
+                            <p class="font-serif text-3xl font-semibold text-charcoal leading-none">
+                              <span data-live-field="pricePerBrick">{formatINR(product.pricePerBrick, t.locale)}</span>
+                              <span class="font-sans text-xs font-normal text-muted ml-1">{t.common.perBrick}</span>
+                            </p>
+                            <p class="text-xs text-ink-secondary mt-1">
+                              <span data-live-field="pricePerThousand">{formatINR(product.pricePerThousand, t.locale)}</span> {t.common.perThousand}
+                            </p>
+                          </>
+                        ) : (
+                          <p class="text-sm font-semibold text-brick border border-brick/35 bg-brick-tint/60 px-3 py-1.5 rounded-[2px]">
+                            {t.common.contactForPrice}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                      {product.shortDescription[lang]}
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm border-t border-rule pt-4">
+                      <div>
+                        <p class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-muted mb-1">{t.common.appearanceLabel}</p>
+                        <p class="text-charcoal">{product.appearance[lang]}</p>
+                      </div>
+                      <div>
+                        <p class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-muted mb-1">{t.common.usesLabel}</p>
+                        <p class="text-charcoal">{product.shortUse[lang]}</p>
+                      </div>
+                    </div>
+
+                    {product.suitabilityWarning[lang] && (
+                      <p class="text-xs text-charcoal bg-ivory border-l-2 border-brick pl-3 py-1.5 flex items-start gap-2">
+                        <AlertTriangle class="w-3.5 h-3.5 text-brick shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{product.suitabilityWarning[lang]}</span>
+                      </p>
+                    )}
+
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 pt-1">
+                      <a href={detailHref} class="btn-charcoal !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+                        <span>{p.ctaDetail}</span>
+                        <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+                      </a>
+                      <a href={enquiryHref} class="btn-secondary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+                        {p.enquiryButton}
+                      </a>
+                      {waHref && (
+                        <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn-primary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+                          <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>{t.common.whatsappEnquiry}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {category.id === 'special' && (
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {items.map((product) => {
+              const detailHref = getLocalizedPath(product.route, lang);
+              const enquiryHref = `${contactHref}?product=${encodeURIComponent(product.slug)}#enquiry`;
+              return (
+                <article
+                  data-live-product={product.slug}
+                  class="bg-ivory/45 border border-rule border-t-2 border-t-charcoal flex flex-col"
+                >
+                  <div class="p-4 pb-0">
+                    <ImagePlaceholder
+                      src={product.image}
+                      alt={product.imageAlt[lang]}
+                      title={product.imagePlaceholder.title[lang]}
+                      badgeLabel={t.common.tempImageLabel}
+                      width={600}
+                      height={450}
+                      aspectClass="aspect-[4/3]"
+                      compact={true}
+                    />
+                  </div>
+                  <div class="p-5 flex-1 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-brick">
+                        {product.gradeLabel[lang]}
+                      </span>
+                      <span class="text-xs font-semibold text-charcoal bg-white border border-rule px-2 py-0.5 rounded-[2px]">
+                        {t.common.contactForPrice}
+                      </span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-charcoal">
+                      <a href={detailHref} class="hover:text-brick transition-colors">
+                        {product.name[lang]}
+                      </a>
+                    </h3>
+                    <p class="text-xs text-muted">{product.localName[lang]} · {lang === 'hi' ? product.name.en : product.name.hi}</p>
+                    <p class="text-sm text-ink-secondary leading-relaxed">{product.shortDescription[lang]}</p>
+                    <p class="text-xs text-charcoal">
+                      <span class="font-semibold">{t.common.firingConditionLabel}:</span> {product.firingCondition[lang]}
+                    </p>
+                    {product.suitabilityWarning[lang] && (
+                      <p class="text-xs text-charcoal bg-white border-l-2 border-brick pl-3 py-2 flex items-start gap-2">
+                        <AlertTriangle class="w-3.5 h-3.5 text-brick shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{product.suitabilityWarning[lang]}</span>
+                      </p>
+                    )}
+                    <div class="pt-4 mt-auto flex flex-col gap-2">
+                      <a href={detailHref} class="btn-secondary !min-h-[42px] !py-2 !text-sm w-full bg-white">
+                        <span>{p.ctaDetail}</span>
+                        <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+                      </a>
+                      <a href={enquiryHref} class="btn-primary !min-h-[42px] !py-2 !text-sm w-full">
+                        {p.enquiryButton}
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {category.id === 'other' && (
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {items.map((product) => {
+              const isRoofing = product.category === 'roofing';
+              const detailHref = getLocalizedPath(product.route, lang);
+              const enquiryHref = `${contactHref}?product=${encodeURIComponent(product.slug)}#enquiry`;
+              const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+              const waMsg = isRoofing
+                ? (lang === 'hi'
+                    ? `नमस्ते हनुमान भट्ठा कंपनी, मुझे ${product.name.hi} (खपरैल / टेराकोटा रूफिंग टाइल्स) की कीमत और उपलब्धता पूछनी है।`
+                    : `Hello Hanuman Bhatta Company, I would like to enquire about ${product.name.en} (Khaprail / Terracotta) pricing and availability.`)
+                : `${t.common.productWhatsappPrefix} ${product.name[lang]} (${product.gradeLabel[lang]})${lang === 'hi' ? ' ' : ''}${t.common.productWhatsappSuffix}`;
+              const waHref = isWhatsAppConfigured ? getWhatsAppUrl(waMsg) : null;
+
+              if (isRoofing) {
+                return (
+                  <article
+                    data-live-product={product.slug}
+                    class="lg:col-span-7 bg-[#fcf9f4] border border-brick/40 border-t-[4px] border-t-brick p-5 sm:p-7 flex flex-col gap-5"
+                  >
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[0.7rem] font-semibold uppercase tracking-[0.11em] text-white bg-brick px-2.5 py-1 rounded-[2px]">
+                        {product.categoryLabel?.[lang] || (lang === 'hi' ? 'छत निर्माण सामग्री' : 'Roofing Materials')}
+                      </span>
+                      <span class="text-xs font-semibold text-brick border border-brick/40 bg-white px-2.5 py-1 rounded-[2px]">
+                        {hasPrice ? `${formatINR(product.pricePerBrick, t.locale)} / ${lang === 'hi' ? 'टाइल' : 'tile'}` : t.common.contactForPrice}
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                      <div class="sm:col-span-5">
+                        <a href={detailHref} class="block">
+                          <ImagePlaceholder
+                            src={product.image}
+                            alt={product.imageAlt[lang]}
+                            title={product.imagePlaceholder.title[lang]}
+                            badgeLabel={t.common.tempImageLabel}
+                            width={900}
+                            height={675}
+                            aspectClass="aspect-[4/3]"
+                            compact={true}
+                          />
+                        </a>
+                      </div>
+                      <div class="sm:col-span-7 space-y-2.5 min-w-0">
+                        <h3 class="text-2xl sm:text-[1.7rem] font-semibold text-charcoal leading-tight">
+                          <a href={detailHref} class="hover:text-brick transition-colors">
+                            {product.name[lang]}
+                          </a>
+                        </h3>
+                        <p class="text-xs text-muted">
+                          {product.localName[lang]} · {lang === 'hi' ? product.name.en : product.name.hi}
+                        </p>
+                        <p class="text-sm text-ink-secondary leading-relaxed">
+                          {product.shortDescription[lang]}
+                        </p>
+                        {product.altNames?.length > 0 && (
+                          <div class="flex flex-wrap gap-1.5 pt-1">
+                            {product.altNames.slice(0, 4).map((alt) => (
+                              <span class="text-[0.68rem] text-charcoal bg-white border border-rule px-2 py-0.5 rounded-[2px]">
+                                {alt}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm border-y border-rule py-3.5">
+                      <div>
+                        <dt class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-muted">
+                          {lang === 'hi' ? 'सामग्री' : 'Material'}
+                        </dt>
+                        <dd class="text-charcoal font-medium mt-0.5">{product.material?.[lang] || '—'}</dd>
+                      </div>
+                      <div>
+                        <dt class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-muted">
+                          {lang === 'hi' ? 'रंग' : 'Colour'}
+                        </dt>
+                        <dd class="text-charcoal font-medium mt-0.5">{product.colour?.[lang] || product.appearance[lang]}</dd>
+                      </div>
+                    </dl>
+
+                    <p class="text-xs text-charcoal">
+                      <span class="font-semibold">{t.common.usesLabel}:</span> {product.shortUse[lang]}
+                    </p>
+
+                    <div class="pt-1 mt-auto flex flex-col sm:flex-row sm:flex-wrap gap-2.5">
+                      <a href={detailHref} class="btn-charcoal !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+                        <span>{p.ctaDetail}</span>
+                        <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+                      </a>
+                      <a href={enquiryHref} class="btn-secondary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto bg-white">
+                        {p.enquiryButton}
+                      </a>
+                      {waHref && (
+                        <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn-primary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+                          <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>{t.common.whatsappEnquiry}</span>
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              }
+
+              return (
+                <article
+                  data-live-product={product.slug}
+                  class="lg:col-span-5 bg-white border border-rule p-5 sm:p-6 flex flex-col gap-4"
+                >
+                  <ImagePlaceholder
+                    src={product.image}
+                    alt={product.imageAlt[lang]}
+                    title={product.imagePlaceholder.title[lang]}
+                    badgeLabel={t.common.tempImageLabel}
+                    width={900}
+                    height={675}
+                    aspectClass="aspect-[4/3]"
+                    compact={true}
+                  />
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span class="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-brick">
+                        {product.gradeLabel[lang]}
+                      </span>
+                      <h3 class="text-2xl font-semibold text-charcoal mt-1">
+                        <a href={detailHref} class="hover:text-brick transition-colors">
+                          {product.name[lang]}
+                        </a>
+                      </h3>
+                      <p class="text-xs text-muted mt-0.5">{product.localName[lang]} · {lang === 'hi' ? product.name.en : product.name.hi}</p>
+                    </div>
+                    <span class="text-xs font-semibold text-brick border border-brick/40 bg-brick-tint px-2.5 py-1 rounded-[2px]">
+                      {t.common.contactForPrice}
+                    </span>
+                  </div>
+                  <p class="text-sm text-ink-secondary leading-relaxed">{product.shortDescription[lang]}</p>
+                  <p class="text-xs text-charcoal">
+                    <span class="font-semibold">{t.common.usesLabel}:</span> {product.shortUse[lang]}
+                  </p>
+                  <div class="pt-4 mt-auto flex flex-col sm:flex-row gap-2.5 border-t border-rule">
+                    <a href={detailHref} class="btn-secondary !min-h-[42px] !py-2 !text-sm w-full sm:flex-1">
+                      <span>{p.ctaDetail}</span>
+                      <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                    <a href={enquiryHref} class="btn-primary !min-h-[42px] !py-2 !text-sm w-full sm:flex-1">
+                      {p.enquiryButton}
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+})}
+
+<!-- Quick All-Varieties Comparison -->
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-12 sm:py-16 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal">{p.compareHeading}</h2>
+      <a href={priceHref} class="btn-secondary w-full sm:w-auto">
+        <span>{p.pricePageLink}</span>
+        <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+      </a>
+    </div>
+
+    <!-- Mobile Stacked Comparison Cards (zero horizontal scrolling) -->
+    <div class="md:hidden space-y-3">
+      {allProducts.map((product) => {
+        const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+        return (
+          <article class="bg-ivory/45 border border-rule p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <a href={getLocalizedPath(product.route, lang)} class="font-serif text-lg font-semibold text-charcoal hover:text-brick underline underline-offset-4">
+                {product.name[lang]}
+              </a>
+              <span class="text-[0.68rem] font-semibold text-brick border border-brick/40 bg-brick-tint px-2 py-0.5 rounded-[2px] shrink-0">
+                {product.gradeLabel[lang]}
+              </span>
+            </div>
+            <p class="text-sm font-medium text-charcoal">
+              {hasPrice
+                ? `${formatINR(product.pricePerBrick, t.locale)} ${t.common.perBrick} · ${formatINR(product.pricePerThousand, t.locale)} ${t.common.perThousand}`
+                : t.common.contactForPrice}
+            </p>
+            <p class="text-xs text-ink-secondary">{product.shortUse[lang]}</p>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Tablet & Desktop Comparison Table -->
+    <div class="hidden md:block overflow-x-auto border border-rule">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-ivory border-b border-rule text-xs uppercase tracking-[0.08em] text-muted">
+          <tr>
+            <th class="py-3.5 px-4 font-semibold">{p.compareCols.name}</th>
+            <th class="py-3.5 px-4 font-semibold">{p.compareCols.grade}</th>
+            <th class="py-3.5 px-4 font-semibold">{p.compareCols.perBrick}</th>
+            <th class="py-3.5 px-4 font-semibold">{p.compareCols.perThousand}</th>
+            <th class="py-3.5 px-4 font-semibold">{p.compareCols.bestFor}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-rule text-sm">
+          {allProducts.map((product) => {
+            const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+            return (
+              <tr>
+                <td class="py-3.5 px-4 font-semibold text-charcoal">
+                  <a href={getLocalizedPath(product.route, lang)} class="hover:text-brick underline underline-offset-4">
+                    {product.name[lang]}
+                  </a>
+                </td>
+                <td class="py-3.5 px-4 text-ink-secondary">{product.gradeLabel[lang]}</td>
+                <td class="py-3.5 px-4 font-medium text-charcoal">
+                  {hasPrice ? formatINR(product.pricePerBrick, t.locale) : t.common.contactForPrice}
+                </td>
+                <td class="py-3.5 px-4 text-charcoal">
+                  {hasPrice ? formatINR(product.pricePerThousand, t.locale) : '—'}
+                </td>
+                <td class="py-3.5 px-4 text-ink-secondary">{product.shortUse[lang]}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Practical Buying Guide -->
+{p.buyingGuide && (
+  <section class="bg-ivory border-b border-rule">
+    <div class="site-container py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
+      <div class="border-t-2 border-charcoal pt-5 space-y-3">
+        <h2 class="text-xl font-semibold text-charcoal">{p.buyingGuide.chooseHeading}</h2>
+        <ul class="space-y-2 text-sm text-ink-secondary leading-relaxed">
+          {p.buyingGuide.choosePoints.map((pt) => (
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 bg-brick mt-2 shrink-0" aria-hidden="true"></span>
+              <span>{pt}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="border-t-2 border-brick pt-5 space-y-3">
+        <h2 class="text-xl font-semibold text-charcoal">{p.buyingGuide.differenceHeading}</h2>
+        <p class="text-sm text-ink-secondary leading-relaxed">{p.buyingGuide.differenceText}</p>
+      </div>
+
+      <div class="border-t-2 border-charcoal pt-5 space-y-3">
+        <h2 class="text-xl font-semibold text-charcoal">{p.buyingGuide.questionsHeading}</h2>
+        <ul class="space-y-2 text-sm text-ink-secondary leading-relaxed">
+          {p.buyingGuide.questionsList.map((q) => (
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 bg-charcoal/50 mt-2 shrink-0" aria-hidden="true"></span>
+              <span>{q}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- Help & Internal Navigation Strip -->
+<section class="bg-white">
+  <div class="site-container py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div class="space-y-1.5 max-w-2xl">
+      <h2 class="text-2xl font-semibold text-charcoal">{p.helpHeading}</h2>
+      <p class="text-sm sm:text-base text-ink-secondary">{p.helpText}</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 shrink-0">
+      {generalWhatsappHref && (
+        <a href={generalWhatsappHref} target="_blank" rel="noopener noreferrer" class="btn-primary w-full sm:w-auto">
+          <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{t.common.whatsappEnquiry}</span>
+        </a>
+      )}
+      <a href={contactHref} class="btn-secondary w-full sm:w-auto">
+        {p.contactLink}
+      </a>
+      <a href={manufacturingHref} class="btn-secondary w-full sm:w-auto">
+        {p.manufacturingLink}
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { hydrateLiveProducts } from '@lib/live-products.js';
+  hydrateLiveProducts();
+</script>

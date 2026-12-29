@@ -1,0 +1,21 @@
+---
+import { getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import AboutSection from '@components/home/AboutSection.astro';
+import WhyChooseSection from '@components/home/WhyChooseSection.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const p = t.pages.about;
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={p.eyebrow}
+  heading={p.heading}
+  subtitle={p.subtitle}
+  breadcrumbs={[{ label: t.nav.about }]}
+/>
+
+<AboutSection lang={lang} />
+<WhyChooseSection lang={lang} />

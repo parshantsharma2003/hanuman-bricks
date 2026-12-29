@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import LocationDetailPage from '@components/pages/LocationDetailPage.astro';
+import { getPublishedLocations } from '@data/locations.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@lib/seo.js';
+
+export function getStaticPaths() {
+  return getPublishedLocations().map((location) => ({
+    params: { slug: location.slug },
+    props: { location },
+  }));
+}
+
+const { location } = Astro.props;
+const lang = 'en';
+const t = getTranslations(lang);
+const breadcrumbSchema = buildBreadcrumbSchema(
+  [
+    { name: t.nav.home, path: getLocalizedPath('/', lang) },
+    { name: t.nav.areas, path: getLocalizedPath('/areas-we-serve/', lang) },
+    { name: location.name[lang], path: getLocalizedPath(location.route, lang) },
+  ],
+  Astro.site
+);
+const faqSchema = buildFaqSchema(location.faqs?.[lang] || []);
+---
+
+<BaseLayout
+  lang={lang}
+  routePath={location.route}
+  canonicalPath={getLocalizedPath(location.route, lang)}
+  title={location.seo.title[lang]}
+  description={location.seo.description[lang]}
+  ogImage={location.photos?.[0]?.src || ''}
+  structuredData={[breadcrumbSchema, faqSchema].filter(Boolean)}
+>
+  <LocationDetailPage lang={lang} location={location} />
+</BaseLayout>

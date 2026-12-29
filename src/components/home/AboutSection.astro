@@ -1,0 +1,49 @@
+---
+import { getTranslations } from '@i18n/index.js';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+---
+
+<section id="about" class="bg-white border-b border-rule">
+  <div class="site-container py-14 sm:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <!-- Authentic Narrative -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+            {t.about.eyebrow}
+          </p>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-charcoal">
+            {t.about.heading}
+          </h2>
+        </div>
+
+        <div class="space-y-4 text-base text-ink-secondary leading-relaxed max-w-2xl">
+          {t.about.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+
+      <!-- Verified Business Ledger (no invented founding dates/awards) -->
+      <aside class="lg:col-span-5 bg-ivory border border-rule p-6 sm:p-8">
+        <h3 class="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-charcoal pb-3 border-b border-rule-strong">
+          {t.about.factsHeading}
+        </h3>
+        <dl class="divide-y divide-rule">
+          {t.about.facts.map((fact) => (
+            <div class="py-4 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
+              <dt class="text-xs uppercase tracking-[0.08em] text-muted shrink-0">
+                {fact.label}
+              </dt>
+              <dd class="text-sm font-medium text-charcoal sm:text-right">
+                {fact.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>

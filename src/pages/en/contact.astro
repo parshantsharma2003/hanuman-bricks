@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ContactPage from '@components/pages/ContactPage.astro';
+import { getTranslations } from '@i18n/utils.js';
+
+const t = getTranslations('en');
+---
+
+<BaseLayout
+  lang="en"
+  routePath="/contact/"
+  canonicalPath="/en/contact/"
+  title={t.pages.contact.seoTitle}
+  description={t.pages.contact.seoDescription}
+>
+  <ContactPage lang="en" />
+</BaseLayout>

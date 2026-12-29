@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /hi/
+
+# Uncomment and replace with your live production domain after purchase:
+# Sitemap: https://YOUR-DOMAIN.in/sitemap-index.xml

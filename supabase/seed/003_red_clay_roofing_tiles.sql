@@ -1,0 +1,117 @@
+-- =============================================================================
+-- Seed 003: Red Clay Roofing Tiles (idempotent, requires migration 0007 first)
+-- Leaves ALL unconfirmed specifications, manufacturing method, and prices NULL.
+-- =============================================================================
+
+insert into public.products (
+  slug,
+  name_hi,
+  name_en,
+  local_name_hi,
+  local_name_en,
+  alt_names,
+  category,
+  traditional_grade,
+  grade,
+  material_hi,
+  material_en,
+  manufacturing_method,
+  firing_condition,
+  tile_profile,
+  dimensions,
+  weight_per_tile,
+  colour_hi,
+  colour_en,
+  finish_hi,
+  finish_en,
+  appearance_hi,
+  appearance_en,
+  description_hi,
+  description_en,
+  characteristics_hi,
+  characteristics_en,
+  applications_hi,
+  applications_en,
+  installation_info_hi,
+  installation_info_en,
+  suitability_warning_hi,
+  suitability_warning_en,
+  unit_label_hi,
+  unit_label_en,
+  price_per_brick,
+  price_per_thousand,
+  price_per_100,
+  min_order_quantity,
+  price_on_request,
+  image_url,
+  is_published,
+  sort_order
+)
+values (
+  'red-clay-roofing-tiles',
+  'लाल मिट्टी की छत वाली टाइलें',
+  'Red Clay Roofing Tiles',
+  'खपरैल / छत की मिट्टी की टाइलें',
+  'Khaprail / Terracotta Roofing Tiles',
+  array[
+    'Clay Roof Tiles',
+    'Terracotta Roofing Tiles',
+    'Khaprail',
+    'Red Clay Roof Tiles',
+    'छत की मिट्टी की टाइलें',
+    'खपरैल'
+  ],
+  'roofing',
+  'Roofing Materials',
+  null,
+  'प्राकृतिक मिट्टी / टेराकोटा',
+  'Natural clay / terracotta',
+  null,
+  null,
+  null,
+  null,
+  null,
+  'प्राकृतिक लाल, लाल-भूरा या टेराकोटा रंग',
+  'Natural red, reddish-brown or terracotta colour',
+  null,
+  null,
+  'प्राकृतिक लाल, लाल-भूरा या टेराकोटा रंग',
+  'Natural red, reddish-brown or terracotta colour',
+  'लाल मिट्टी से बनी छत की टाइलें पारंपरिक और आधुनिक ढलानदार छतों के लिए उपयोग की जाती हैं। इन्हें आकार देकर भट्ठे में पकाया जाता है। इनका प्राकृतिक लाल और टेराकोटा रंग छत को पारंपरिक रूप देता है। टाइल का सही प्रकार, आकार और लगाने का तरीका छत की बनावट के अनुसार चुना जाना चाहिए।',
+  'Red clay roofing tiles are made from shaped and fired natural clay. They are used as roof-covering materials for suitable sloped roofs and provide a traditional terracotta appearance. The appropriate tile profile, dimensions and installation method should be selected according to the roof design.',
+  array[
+    'प्राकृतिक मिट्टी / टेराकोटा से निर्मित',
+    'प्राकृतिक लाल, लाल-भूरा या टेराकोटा रंग',
+    'आकार देकर भट्ठे में पकाई गई सामग्री'
+  ],
+  array[
+    'Made from natural clay / terracotta',
+    'Natural red, reddish-brown, or terracotta colour',
+    'Shaped and fired clay material'
+  ],
+  array[
+    'उपयुक्त ढलानदार छतों के लिए छत कवरिंग',
+    'पारंपरिक भवन और फार्महाउस (टाइल डिज़ाइन व इंस्टॉलेशन के अनुसार)',
+    'शेड, कॉटेज और वास्तुशिल्प छत कार्य'
+  ],
+  array[
+    'Roof covering for suitable sloped-roof structures',
+    'Traditional buildings and farmhouses (depending on tile design and installation)',
+    'Sheds, cottages, and architectural roofing applications'
+  ],
+  'टाइल का सही प्रकार, आकार और लगाने का तरीका छत की ढलान व बनावट के अनुसार चुना जाना चाहिए।',
+  'The appropriate tile profile, dimensions, and installation method should be selected according to the sloped roof design.',
+  'टाइल का माप, वज़न, निर्माण विधि, वॉटरप्रूफिंग, हवा-रोधन या भार क्षमता से जुड़े सत्यापित तकनीकी विवरण अभी वेबसाइट पर सूचीबद्ध नहीं हैं। ऑर्डर से पहले वास्तविक टाइल और लगाने की विधि की पुष्टि अवश्य करें।',
+  'Verified specifications for waterproofing, wind resistance, lifespan, insulation, or structural performance are not claimed online. Confirm exact tile profile, dimensions, and installation requirements before ordering.',
+  'टाइल (पीस)',
+  'pieces',
+  null,
+  null,
+  null,
+  null,
+  true,
+  null,
+  true,
+  8
+)
+on conflict (slug) do nothing;

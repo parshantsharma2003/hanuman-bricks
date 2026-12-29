@@ -1,0 +1,157 @@
+---
+import { MessageCircle } from '@lucide/astro';
+import { getPricedProducts } from '@data/products.js';
+import { formatINR, getWhatsAppUrl, isWhatsAppConfigured } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const products = getPricedProducts();
+---
+
+<section id="bricks" class="bg-white border-b border-rule">
+  <div class="site-container py-14 sm:py-20">
+    <!-- Section Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-rule">
+      <div class="max-w-2xl space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+          {t.productsSection.eyebrow}
+        </p>
+        <h2 class="text-3xl sm:text-4xl font-semibold text-charcoal">
+          {t.productsSection.heading}
+        </h2>
+        <p class="text-base text-ink-secondary">
+          {t.productsSection.subtitle}
+        </p>
+      </div>
+      <p class="text-xs text-muted max-w-xs md:text-right">
+        {t.productsSection.compareNote}
+      </p>
+    </div>
+
+    <!-- Product Comparison Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 border-x border-b border-rule divide-y md:divide-y-0 md:divide-x divide-rule">
+      {products.map((product) => {
+        const name = product.name[lang];
+        const gradeLabel = product.gradeLabel[lang];
+        const enquiryMessage = `${t.common.productWhatsappPrefix} ${name} (${gradeLabel} - ${formatINR(product.pricePerBrick, t.locale)} ${t.common.perBrick})${lang === 'hi' ? ' ' : ''}${t.common.productWhatsappSuffix}`;
+        const whatsappHref = getWhatsAppUrl(enquiryMessage);
+
+        return (
+          <article class="flex flex-col bg-ivory/40" data-live-product={product.slug}>
+            <!-- Product Visual Slot -->
+            <div class="p-5 sm:p-7 pb-0 sm:pb-0">
+              <ImagePlaceholder
+                src={product.image}
+                alt={product.imageAlt[lang]}
+                title={product.imagePlaceholder.title[lang]}
+                spec={product.imagePlaceholder.spec[lang]}
+                badgeLabel={t.common.tempImageLabel}
+                width={900}
+                height={675}
+                aspectClass="aspect-[4/3]"
+              />
+            </div>
+
+            <!-- Product Body -->
+            <div class="p-5 sm:p-7 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <span data-live-field="grade" class="inline-block text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-brick border border-brick/40 bg-brick-tint px-2 py-0.5 rounded-[2px]">
+                    {gradeLabel}
+                  </span>
+                  <h3 class="text-2xl sm:text-[1.7rem] font-semibold text-charcoal mt-2.5">
+                    <a href={getLocalizedPath(product.route, lang)} data-live-field="name" class="hover:text-brick transition-colors">
+                      {name}
+                    </a>
+                  </h3>
+                </div>
+              </div>
+
+              <!-- Price Comparison Band -->
+              <div class="mt-5 py-4 border-y border-rule flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                <div>
+                  <span data-live-field="pricePerBrick" class="font-serif text-3xl sm:text-[2.15rem] font-semibold text-charcoal">
+                    {formatINR(product.pricePerBrick, t.locale)}
+                  </span>
+                  <span class="text-sm text-muted ml-1.5">{t.common.perBrick}</span>
+                </div>
+                <div class="text-sm font-medium text-charcoal bg-white border border-rule px-3 py-1.5 rounded-[2px]">
+                  <span data-live-field="pricePerThousand">{formatINR(product.pricePerThousand, t.locale)}</span>
+                  <span class="text-muted font-normal ml-1">{t.common.perThousand}</span>
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base text-ink-secondary mt-5 leading-relaxed">
+                {product.shortDescription[lang]}
+              </p>
+
+              <!-- Recommended Uses -->
+              <div class="mt-5">
+                <p class="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-muted mb-2.5">
+                  {t.common.usesLabel}
+                </p>
+                <ul class="space-y-1.5 text-sm text-charcoal">
+                  {product.applications[lang].map((use) => (
+                    <li class="flex items-start gap-2.5">
+                      <span class="w-1.5 h-1.5 bg-brick mt-2 shrink-0" aria-hidden="true"></span>
+                      <span>{use}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <!-- WhatsApp Enquiry & Details Actions -->
+              <div class="pt-6 mt-auto">
+                <div class="pt-5 border-t border-rule flex flex-col sm:flex-row gap-3">
+                  {isWhatsAppConfigured ? (
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-primary flex-1"
+                    >
+                      <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{t.productsSection.enquireButton}</span>
+                    </a>
+                  ) : (
+                    <a
+                      href={`${getLocalizedPath('/contact/', lang)}?product=${encodeURIComponent(product.slug)}#enquiry`}
+                      class="btn-primary flex-1"
+                    >
+                      <span>{t.form.submit}</span>
+                    </a>
+                  )}
+                  <a
+                    href={getLocalizedPath(product.route, lang)}
+                    class="btn-secondary sm:shrink-0"
+                  >
+                    {t.common.viewDetails}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="text-xs text-muted">
+        {t.common.initialRateNote}
+      </p>
+      <a
+        href={getLocalizedPath('/bricks/', lang)}
+        class="btn-secondary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto shrink-0"
+      >
+        {t.common.viewAllVarieties}
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { hydrateLiveProducts } from '@lib/live-products.js';
+  hydrateLiveProducts();
+</script>

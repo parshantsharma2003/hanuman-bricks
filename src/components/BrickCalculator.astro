@@ -1,0 +1,242 @@
+---
+import { MessageCircle } from '@lucide/astro';
+import { getPricedProducts } from '@data/products.js';
+import { BUSINESS_INFO, formatINR, isWhatsAppConfigured } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+
+const {
+  lang = 'hi',
+  defaultProductSlug = 'awwal-bricks',
+  defaultQuantity = 1000,
+  calcId = 'brick-calculator',
+} = Astro.props;
+
+const t = getTranslations(lang);
+const c = t.calculator;
+const products = getPricedProducts();
+const initialProduct = products.find((p) => p.slug === defaultProductSlug) || products[0];
+const initialCost = initialProduct.pricePerBrick * defaultQuantity;
+const contactBase = getLocalizedPath('/contact/', lang);
+const whatsappDigits = String(BUSINESS_INFO.contact.whatsapp || '').replace(/\D/g, '');
+---
+
+<div
+  class="bg-ivory border border-rule p-5 sm:p-8 space-y-5"
+  data-brick-calc
+  data-calc-id={calcId}
+  data-lang={lang}
+  data-locale={t.locale}
+  data-contact-base={contactBase}
+  data-whatsapp-digits={whatsappDigits}
+  data-wa-configured={String(isWhatsAppConfigured)}
+  data-invalid-qty={c.invalidQty}
+>
+  <div class="space-y-1.5">
+    <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">{c.eyebrow}</p>
+    <h2 class="text-2xl font-semibold text-charcoal">{c.heading}</h2>
+    <p class="text-sm text-ink-secondary">{c.subtitle}</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 [&>*]:min-w-0">
+    <div class="space-y-1.5">
+      <label for={`${calcId}-product`} class="block text-sm font-medium text-charcoal">
+        {c.productLabel}
+      </label>
+      <select
+        id={`${calcId}-product`}
+        data-calc-product
+        class="w-full min-h-[46px] px-3 py-2 bg-white border border-rule-strong rounded-[2px] text-base text-charcoal focus:border-brick"
+      >
+        {products.map((p) => (
+          <option
+            value={p.slug}
+            data-rate={String(p.pricePerBrick)}
+            data-rate-1000={String(p.pricePerThousand)}
+            data-name={p.name[lang]}
+            selected={p.slug === initialProduct.slug}
+          >
+            {p.name[lang]} ({p.gradeLabel[lang]} — {formatINR(p.pricePerBrick, t.locale)})
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div class="space-y-1.5">
+      <label for={`${calcId}-qty`} class="block text-sm font-medium text-charcoal">
+        {c.quantityLabel}
+      </label>
+      <input
+        id={`${calcId}-qty`}
+        data-calc-qty
+        type="number"
+        min="1"
+        step="100"
+        value={String(defaultQuantity)}
+        inputmode="numeric"
+        class="w-full min-h-[46px] px-3 py-2 bg-white border border-rule-strong rounded-[2px] text-base text-charcoal focus:border-brick"
+      />
+      <p data-calc-error role="alert" class="hidden text-xs text-brick font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Live Result Band -->
+  <div class="bg-white border border-rule p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+    <div>
+      <p class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{c.ratePerBrickLabel}</p>
+      <p data-calc-rate class="text-lg font-semibold text-charcoal mt-0.5">
+        {formatINR(initialProduct.pricePerBrick, t.locale)}
+      </p>
+    </div>
+    <div>
+      <p class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-muted">{c.ratePerThousandLabel}</p>
+      <p data-calc-rate-1000 class="text-lg font-semibold text-charcoal mt-0.5">
+        {formatINR(initialProduct.pricePerThousand, t.locale)}
+      </p>
+    </div>
+    <div class="sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-rule">
+      <p class="text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-brick">{c.estimateLabel}</p>
+      <p data-calc-total class="font-serif text-3xl font-semibold text-charcoal mt-0.5">
+        {formatINR(initialCost, t.locale)}
+      </p>
+    </div>
+  </div>
+
+  <p class="text-xs text-ink-secondary border-l-2 border-brick pl-3 leading-relaxed">
+    {c.disclaimer}
+  </p>
+
+  <div class="flex flex-col sm:flex-row gap-3">
+    <a
+      data-calc-enquiry
+      href={`${contactBase}?product=${encodeURIComponent(initialProduct.slug)}&qty=${defaultQuantity}#enquiry`}
+      class="btn-charcoal w-full sm:w-auto"
+    >
+      {c.enquiryCta}
+    </a>
+
+    {isWhatsAppConfigured ? (
+      <a
+        data-calc-whatsapp
+        href={`https://wa.me/${whatsappDigits}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-primary w-full sm:w-auto"
+      >
+        <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>{c.whatsappCta}</span>
+      </a>
+    ) : (
+      <p class="text-xs text-muted self-center">{c.whatsappUnconfigured}</p>
+    )}
+  </div>
+</div>
+
+<script>
+  import { isSupabaseConfigured } from '@lib/supabase.js';
+
+  function formatINR(value, locale) {
+    const num = Number(value) || 0;
+    const dec = !Number.isInteger(num);
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: dec ? 2 : 0,
+      maximumFractionDigits: dec ? 2 : 0,
+    }).format(num);
+  }
+
+  function initCalculators() {
+    document.querySelectorAll('[data-brick-calc]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const lang = root.dataset.lang === 'en' ? 'en' : 'hi';
+      const locale = root.dataset.locale || 'hi-IN';
+      const contactBase = root.dataset.contactBase || '/contact/';
+      const waDigits = root.dataset.whatsappDigits || '';
+      const waConfigured = root.dataset.waConfigured === 'true';
+      const invalidMsg = root.dataset.invalidQty || '';
+
+      const select = root.querySelector('[data-calc-product]');
+      const qtyInput = root.querySelector('[data-calc-qty]');
+      const errEl = root.querySelector('[data-calc-error]');
+      const rateEl = root.querySelector('[data-calc-rate]');
+      const rate1000El = root.querySelector('[data-calc-rate-1000]');
+      const totalEl = root.querySelector('[data-calc-total]');
+      const enquiryLink = root.querySelector('[data-calc-enquiry]');
+      const waLink = root.querySelector('[data-calc-whatsapp]');
+
+      const update = () => {
+        const opt = select?.selectedOptions?.[0];
+        if (!opt) return;
+        const rate = Number(opt.dataset.rate) || 0;
+        const rate1000 = Number(opt.dataset.rate1000) || rate * 1000;
+        const name = opt.dataset.name || '';
+        const slug = opt.value;
+        const qtyRaw = Number(qtyInput?.value);
+        const isValid = Number.isFinite(qtyRaw) && qtyRaw > 0;
+
+        if (rateEl) rateEl.textContent = formatINR(rate, locale);
+        if (rate1000El) rate1000El.textContent = formatINR(rate1000, locale);
+
+        if (!isValid) {
+          if (errEl) {
+            errEl.textContent = invalidMsg;
+            errEl.classList.remove('hidden');
+          }
+          if (totalEl) totalEl.textContent = '—';
+          return;
+        }
+
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+
+        const total = rate * qtyRaw;
+        if (totalEl) totalEl.textContent = formatINR(total, locale);
+
+        if (enquiryLink) {
+          enquiryLink.href = `${contactBase}?product=${encodeURIComponent(slug)}&qty=${encodeURIComponent(String(Math.trunc(qtyRaw)))}#enquiry`;
+        }
+
+        if (waConfigured && waLink && waDigits) {
+          const msg =
+            lang === 'hi'
+              ? `नमस्ते हनुमान भट्ठा कंपनी,\nईंट का प्रकार: ${name}\nमात्रा: ${qtyRaw}\nअनुमानित ईंट खर्च: ${formatINR(total, locale)} (केवल ईंट, भाड़ा अलग)\nकृपया आज का पक्का भाव और डिलीवरी जानकारी बताएं।`
+              : `Hello Hanuman Bhatta Company,\nBrick Type: ${name}\nQuantity: ${qtyRaw}\nEstimated Brick Cost: ${formatINR(total, locale)} (bricks only, transport separate)\nPlease confirm current pricing and delivery details.`;
+          waLink.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
+        }
+      };
+
+      select?.addEventListener('change', update);
+      qtyInput?.addEventListener('input', update);
+      update();
+
+      // Hydrate latest published rates from Supabase if configured (lazy dynamic import)
+      if (isSupabaseConfigured) {
+        import('@lib/api.js').then(({ fetchPublishedProducts }) => fetchPublishedProducts()).then(({ products, source }) => {
+          const priced = (products || []).filter(
+            (p) => p.category !== 'roofing' && !p.priceOnRequest && p.pricePerBrick > 0
+          );
+          if (source !== 'supabase' || !priced.length || !select) return;
+          const prevSlug = select.value;
+          select.textContent = '';
+          priced.forEach((p) => {
+            const opt = document.createElement('option');
+            opt.value = p.slug;
+            opt.dataset.rate = String(p.pricePerBrick);
+            opt.dataset.rate1000 = String(p.pricePerThousand);
+            opt.dataset.name = p.name[lang];
+            opt.textContent = `${p.name[lang]} (${p.gradeLabel[lang]} — ${formatINR(p.pricePerBrick, locale)})`;
+            if (p.slug === prevSlug) opt.selected = true;
+            select.appendChild(opt);
+          });
+          update();
+        }).catch(() => {});
+      }
+    });
+  }
+
+  initCalculators();
+</script>

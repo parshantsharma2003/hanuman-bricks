@@ -1,0 +1,81 @@
+---
+import { MessageCircle } from '@lucide/astro';
+import { PROCESS_STEP_IMAGES, getWhatsAppUrl } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ImagePlaceholder from '@components/ImagePlaceholder.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const p = t.pages.manufacturing;
+const whatsappHref = getWhatsAppUrl(t.common.whatsappDefaultMessage);
+const stepKeys = [
+  'soilSelection',
+  'soilWaterMixing',
+  'brickMoulding',
+  'naturalDrying',
+  'kilnLoading',
+  'kilnFiring',
+  'brickStorage',
+  'customerDelivery',
+];
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={p.eyebrow}
+  heading={p.heading}
+  subtitle={p.subtitle}
+  breadcrumbs={[{ label: t.nav.manufacturing }]}
+/>
+
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-12 sm:py-16">
+    <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-10">
+      {(t.process.fullEightSteps || t.process.fullNineSteps).map((step, index) => {
+        const num = String(index + 1).padStart(2, '0');
+        const photo = PROCESS_STEP_IMAGES[stepKeys[index]] || null;
+        return (
+          <li class="border-t-2 border-charcoal/85 pt-5 flex flex-col gap-3">
+            <span class="font-sans text-xs font-semibold tracking-[0.12em] text-brick">
+              {num}
+            </span>
+            <ImagePlaceholder
+              src={photo?.src || null}
+              alt={`${step.title} — ${t.site.name}`}
+              title={step.imagePlaceholder}
+              badgeLabel={t.common.tempImageLabel}
+              width={photo?.width || 600}
+              height={photo?.height || 450}
+              aspectClass="aspect-[4/3]"
+              class={photo?.objectClass || ''}
+              compact={true}
+            />
+            <h2 class="text-lg font-semibold text-charcoal leading-snug">{step.title}</h2>
+            <p class="text-sm text-ink-secondary leading-relaxed">
+              {step.description}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<section class="bg-ivory">
+  <div class="site-container py-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div class="space-y-1.5">
+      <h2 class="text-2xl font-semibold text-charcoal">{p.ctaHeading}</h2>
+      <p class="text-sm sm:text-base text-ink-secondary">{p.ctaText}</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="btn-primary w-full sm:w-auto">
+        <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>{t.common.whatsappEnquiry}</span>
+      </a>
+      <a href={getLocalizedPath('/contact/', lang)} class="btn-secondary w-full sm:w-auto">
+        {t.nav.contact}
+      </a>
+    </div>
+  </div>
+</section>

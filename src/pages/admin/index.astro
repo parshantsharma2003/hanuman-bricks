@@ -1,0 +1,208 @@
+---
+import AdminLayout from '@layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Overview" heading="Dashboard Overview" activeNav="overview">
+  <div class="space-y-8">
+    <!-- Loading State -->
+    <div id="overview-loading" class="bg-white border border-rule p-8 text-sm text-muted">
+      Loading dashboard data from Supabase...
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="overview-content" class="hidden space-y-8">
+      <!-- Real KPI Strip (symmetric borders on 320px, 768px, and 1024px+) -->
+      <section aria-label="Business summary">
+        <div class="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-px bg-rule border border-rule">
+          <div class="bg-white p-5 sm:p-6">
+            <p class="text-xs uppercase tracking-[0.09em] text-muted">Published Products</p>
+            <p id="stat-published-products" class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mt-2">0</p>
+          </div>
+          <div class="bg-white p-5 sm:p-6">
+            <p class="text-xs uppercase tracking-[0.09em] text-muted">Total Enquiries</p>
+            <p id="stat-total-enquiries" class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mt-2">0</p>
+          </div>
+          <div class="bg-white p-5 sm:p-6">
+            <p class="text-xs uppercase tracking-[0.09em] text-muted">New Enquiries</p>
+            <p id="stat-new-enquiries" class="font-serif text-3xl sm:text-4xl font-semibold text-brick mt-2">0</p>
+          </div>
+          <div class="bg-white p-5 sm:p-6">
+            <p class="text-xs uppercase tracking-[0.09em] text-muted">Pending Enquiries</p>
+            <p id="stat-pending-enquiries" class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mt-2">0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recently Received Enquiries -->
+      <section class="bg-white border border-rule">
+        <div class="px-5 sm:px-6 py-4 border-b border-rule flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-serif text-xl font-semibold text-charcoal">Recently Received Enquiries</h2>
+          <a href="/admin/enquiries/" class="text-sm font-medium text-brick hover:underline">
+            View all enquiries
+          </a>
+        </div>
+
+        <div id="recent-enquiries-empty" class="hidden p-8 text-sm text-muted">
+          No enquiries received yet.
+        </div>
+
+        <!-- Mobile Stacked Cards -->
+        <div id="recent-enquiries-cards" class="hidden md:hidden divide-y divide-rule"></div>
+
+        <!-- Tablet & Desktop Table -->
+        <div id="recent-enquiries-wrap" class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-ivory border-b border-rule text-xs uppercase tracking-[0.08em] text-muted">
+              <tr>
+                <th class="py-3 px-5 font-semibold">Customer</th>
+                <th class="py-3 px-5 font-semibold">Phone</th>
+                <th class="py-3 px-5 font-semibold">Quantity</th>
+                <th class="py-3 px-5 font-semibold">Status</th>
+                <th class="py-3 px-5 font-semibold">Received</th>
+              </tr>
+            </thead>
+            <tbody id="recent-enquiries-body" class="divide-y divide-rule text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="space-y-3">
+        <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.1em] text-muted">Quick Actions</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <a href="/admin/products/" class="bg-white border border-rule hover:border-charcoal px-5 py-4 text-sm font-medium text-charcoal transition-colors">
+            Manage Products &amp; Prices
+          </a>
+          <a href="/admin/enquiries/" class="bg-white border border-rule hover:border-charcoal px-5 py-4 text-sm font-medium text-charcoal transition-colors">
+            Review Enquiries
+          </a>
+          <a href="/admin/gallery/" class="bg-white border border-rule hover:border-charcoal px-5 py-4 text-sm font-medium text-charcoal transition-colors">
+            Upload Gallery Photos
+          </a>
+          <a href="/admin/settings/" class="bg-white border border-rule hover:border-charcoal px-5 py-4 text-sm font-medium text-charcoal transition-colors">
+            Update Business Settings
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { adminGetDashboardOverview, ENQUIRY_STATUS_LABELS } from '@lib/admin-api.js';
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    try {
+      return new Intl.DateTimeFormat('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
+  }
+
+  function renderOverview(overview) {
+    document.getElementById('stat-published-products').textContent = String(overview.publishedProducts);
+    document.getElementById('stat-total-enquiries').textContent = String(overview.totalEnquiries);
+    document.getElementById('stat-new-enquiries').textContent = String(overview.newEnquiries);
+    document.getElementById('stat-pending-enquiries').textContent = String(overview.pendingEnquiries);
+
+    const tbody = document.getElementById('recent-enquiries-body');
+    const cardsEl = document.getElementById('recent-enquiries-cards');
+    const emptyEl = document.getElementById('recent-enquiries-empty');
+    const wrapEl = document.getElementById('recent-enquiries-wrap');
+    if (!tbody) return;
+
+    tbody.textContent = '';
+    if (cardsEl) cardsEl.textContent = '';
+
+    if (!overview.recentEnquiries.length) {
+      emptyEl?.classList.remove('hidden');
+      wrapEl?.classList.add('hidden');
+      cardsEl?.classList.add('hidden');
+      return;
+    }
+
+    emptyEl?.classList.add('hidden');
+    wrapEl?.classList.remove('hidden');
+    cardsEl?.classList.remove('hidden');
+
+    overview.recentEnquiries.forEach((enq) => {
+      const statusText = ENQUIRY_STATUS_LABELS[enq.status] || enq.status;
+      const badgeClass =
+        enq.status === 'new'
+          ? 'inline-block text-xs font-semibold px-2 py-0.5 border border-brick/40 bg-brick-tint text-brick rounded-[2px]'
+          : 'inline-block text-xs font-medium px-2 py-0.5 border border-rule-strong bg-ivory text-charcoal rounded-[2px]';
+
+      // Mobile card
+      if (cardsEl) {
+        const card = document.createElement('article');
+        card.className = 'p-4 space-y-2';
+        const top = document.createElement('div');
+        top.className = 'flex items-start justify-between gap-2';
+        const nm = document.createElement('p');
+        nm.className = 'font-medium text-charcoal min-w-0 break-words';
+        nm.textContent = enq.customer_name || '—';
+        const bd = document.createElement('span');
+        bd.className = `${badgeClass} shrink-0`;
+        bd.textContent = statusText;
+        top.append(nm, bd);
+
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-ink-secondary';
+        meta.textContent = `${enq.phone || '—'} · Qty: ${enq.quantity || '—'} · ${formatDate(enq.created_at)}`;
+        card.append(top, meta);
+        cardsEl.appendChild(card);
+      }
+
+      // Desktop row
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.className = 'py-3.5 px-5 font-medium text-charcoal';
+      tdName.textContent = enq.customer_name || '—';
+
+      const tdPhone = document.createElement('td');
+      tdPhone.className = 'py-3.5 px-5 text-ink-secondary';
+      tdPhone.textContent = enq.phone || '—';
+
+      const tdQty = document.createElement('td');
+      tdQty.className = 'py-3.5 px-5 text-ink-secondary';
+      tdQty.textContent = enq.quantity || '—';
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'py-3.5 px-5';
+      const badge = document.createElement('span');
+      badge.className = badgeClass;
+      badge.textContent = statusText;
+      tdStatus.appendChild(badge);
+
+      const tdDate = document.createElement('td');
+      tdDate.className = 'py-3.5 px-5 text-muted whitespace-nowrap';
+      tdDate.textContent = formatDate(enq.created_at);
+
+      tr.append(tdName, tdPhone, tdQty, tdStatus, tdDate);
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.addEventListener('admin:ready', async () => {
+    const loading = document.getElementById('overview-loading');
+    const content = document.getElementById('overview-content');
+
+    const { overview, error } = await adminGetDashboardOverview();
+    loading?.classList.add('hidden');
+
+    if (error) {
+      if (window.adminHandleAuthError?.(error)) return;
+      window.adminNotify?.(error.message || 'Could not load dashboard data.', 'error');
+      return;
+    }
+
+    renderOverview(overview);
+    content?.classList.remove('hidden');
+  });
+</script>

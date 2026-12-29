@@ -1,0 +1,19 @@
+---
+import HeroSection from './HeroSection.astro';
+import ProductsSection from './ProductsSection.astro';
+import WhyChooseSection from './WhyChooseSection.astro';
+import ManufacturingTimeline from './ManufacturingTimeline.astro';
+import DeliverySection from './DeliverySection.astro';
+import AboutSection from './AboutSection.astro';
+import ContactSection from './ContactSection.astro';
+
+const { lang = 'hi' } = Astro.props;
+---
+
+<HeroSection lang={lang} />
+<ProductsSection lang={lang} />
+<WhyChooseSection lang={lang} />
+<ManufacturingTimeline lang={lang} />
+<DeliverySection lang={lang} />
+<AboutSection lang={lang} />
+<ContactSection lang={lang} />

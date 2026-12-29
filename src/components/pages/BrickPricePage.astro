@@ -1,0 +1,138 @@
+---
+import { TECHNICAL_DISCLAIMER, getPublishedProducts } from '@data/products.js';
+import { formatINR } from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import BrickCalculator from '@components/BrickCalculator.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const p = t.pages.brickPrice;
+const products = getPublishedProducts();
+const contactHref = getLocalizedPath('/contact/', lang);
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={p.eyebrow}
+  heading={p.heading}
+  subtitle={p.subtitle}
+  breadcrumbs={[{ label: t.nav.price }]}
+/>
+
+<section class="bg-white border-b border-rule">
+  <div class="site-container py-12 sm:py-16 space-y-10">
+    <!-- Mobile Stacked Price Cards (zero horizontal scrolling) -->
+    <div class="md:hidden space-y-3">
+      {products.map((product) => {
+        const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+        return (
+          <article class="bg-ivory/50 border border-rule p-4 space-y-3" data-live-product={product.slug}>
+            <div class="flex items-start justify-between gap-3">
+              <a href={getLocalizedPath(product.route, lang)} data-live-field="name" class="font-serif text-lg font-semibold text-charcoal hover:text-brick underline underline-offset-4">
+                {product.name[lang]}
+              </a>
+              <span data-live-field="grade" class="text-[0.7rem] font-semibold text-brick border border-brick/40 bg-brick-tint px-2 py-0.5 rounded-[2px] shrink-0">
+                {product.gradeLabel[lang]}
+              </span>
+            </div>
+            {hasPrice ? (
+              <dl class="grid grid-cols-2 gap-3 text-sm pt-2 border-t border-rule">
+                <div>
+                  <dt class="text-[0.7rem] uppercase tracking-[0.08em] text-muted">{p.tableCols.perBrick}</dt>
+                  <dd data-live-field="pricePerBrick" class="font-serif text-2xl font-semibold text-charcoal mt-0.5">
+                    {formatINR(product.pricePerBrick, t.locale)}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-[0.7rem] uppercase tracking-[0.08em] text-muted">{p.tableCols.perThousand}</dt>
+                  <dd data-live-field="pricePerThousand" class="font-semibold text-charcoal mt-1">
+                    {formatINR(product.pricePerThousand, t.locale)}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <div class="pt-2 border-t border-rule flex items-center justify-between gap-3 text-sm">
+                <span class="font-medium text-ink-secondary">{t.common.contactForPrice}</span>
+                <a href={`${contactHref}?product=${encodeURIComponent(product.slug)}#enquiry`} class="text-xs font-semibold text-brick underline underline-offset-4">
+                  {t.pages.bricks.enquiryButton}
+                </a>
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Tablet & Desktop Centralized Pricing Table -->
+    <div class="hidden md:block overflow-x-auto border border-rule">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-ivory border-b border-rule text-xs uppercase tracking-[0.08em] text-muted">
+          <tr>
+            <th class="py-4 px-5 font-semibold">{p.tableCols.product}</th>
+            <th class="py-4 px-5 font-semibold">{p.tableCols.grade}</th>
+            <th class="py-4 px-5 font-semibold">{p.tableCols.perBrick}</th>
+            <th class="py-4 px-5 font-semibold">{p.tableCols.perThousand}</th>
+            <th class="py-4 px-5 font-semibold">{p.tableCols.use}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-rule text-sm sm:text-base">
+          {products.map((product) => {
+            const hasPrice = !product.priceOnRequest && product.pricePerBrick != null;
+            const isRoofing = product.category === 'roofing';
+            return (
+              <tr data-live-product={product.slug}>
+                <td class="py-4 px-5 font-semibold text-charcoal">
+                  <a href={getLocalizedPath(product.route, lang)} data-live-field="name" class="hover:text-brick underline underline-offset-4">
+                    {product.name[lang]}
+                  </a>
+                </td>
+                <td data-live-field="grade" class="py-4 px-5 text-sm text-ink-secondary">{product.gradeLabel[lang]}</td>
+                <td class="py-4 px-5">
+                  {hasPrice ? (
+                    <span data-live-field="pricePerBrick" class="font-serif text-xl font-semibold text-charcoal">
+                      {formatINR(product.pricePerBrick, t.locale)}{isRoofing ? (lang === 'hi' ? ' / टाइल' : ' / tile') : ''}
+                    </span>
+                  ) : (
+                    <a href={`${contactHref}?product=${encodeURIComponent(product.slug)}#enquiry`} class="text-sm font-medium text-brick hover:underline">
+                      {t.common.contactForPrice}
+                    </a>
+                  )}
+                </td>
+                <td class="py-4 px-5 font-medium text-charcoal">
+                  {hasPrice ? (
+                    isRoofing ? (
+                      <span>{product.pricePer100 != null ? `${formatINR(product.pricePer100, t.locale)} / 100` : '—'}</span>
+                    ) : (
+                      <span data-live-field="pricePerThousand">{formatINR(product.pricePerThousand, t.locale)}</span>
+                    )
+                  ) : (
+                    <span class="text-xs text-muted">—</span>
+                  )}
+                </td>
+                <td class="py-4 px-5 text-sm text-ink-secondary">{product.shortUse[lang]}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="space-y-3 text-xs text-muted">
+      <p>{t.common.initialRateNote}</p>
+      <p class="border-l-2 border-charcoal/40 pl-3 text-ink-secondary leading-relaxed max-w-4xl">
+        {TECHNICAL_DISCLAIMER[lang]}
+      </p>
+    </div>
+
+    <!-- Reusable Live Brick Quantity & Cost Calculator (confirmed-price varieties only) -->
+    <div class="max-w-3xl">
+      <BrickCalculator lang={lang} calcId={`price-calc-${lang}`} />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { hydrateLiveProducts } from '@lib/live-products.js';
+  hydrateLiveProducts();
+</script>

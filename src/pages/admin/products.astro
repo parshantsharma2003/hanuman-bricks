@@ -1,0 +1,729 @@
+---
+import AdminLayout from '@layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Products" heading="Product Management" activeNav="products">
+  <button
+    slot="header-actions"
+    type="button"
+    id="btn-new-product"
+    class="btn-primary !min-h-[42px] !py-2 !px-4 !text-sm cursor-pointer"
+  >
+    + Add Product
+  </button>
+
+  <div class="space-y-6">
+    <!-- Add / Edit Product Panel -->
+    <section id="product-form-panel" hidden class="bg-white border border-rule-strong p-5 sm:p-7 space-y-6">
+      <div class="flex items-center justify-between border-b border-rule pb-4">
+        <h2 id="product-form-title" class="font-serif text-xl font-semibold text-charcoal">Add Product</h2>
+        <button type="button" id="btn-cancel-product" class="text-sm text-muted hover:text-charcoal underline cursor-pointer">
+          Cancel
+        </button>
+      </div>
+
+      <form id="product-form" novalidate class="space-y-6">
+        <input type="hidden" name="id" id="pf-id" />
+
+        <!-- Identity & Classification -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 [&>*]:min-w-0">
+          <div class="space-y-1.5">
+            <label for="pf-name-hi" class="block text-sm font-medium text-charcoal">Name (Hindi) *</label>
+            <input id="pf-name-hi" name="name_hi" required class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-name-en" class="block text-sm font-medium text-charcoal">Name (English) *</label>
+            <input id="pf-name-en" name="name_en" required class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-slug" class="block text-sm font-medium text-charcoal">URL Slug * <span class="text-xs text-muted font-normal">(lowercase-hyphens)</span></label>
+            <input id="pf-slug" name="slug" required pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-local-hi" class="block text-sm font-medium text-charcoal">Local Market Name (Hindi)</label>
+            <input id="pf-local-hi" name="local_name_hi" placeholder="e.g. मुंजड़ / खंगर" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-local-en" class="block text-sm font-medium text-charcoal">Local Market Name (English)</label>
+            <input id="pf-local-en" name="local_name_en" placeholder="e.g. Munjad / Khangar" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-category" class="block text-sm font-medium text-charcoal">Category *</label>
+            <select id="pf-category" name="category" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick">
+              <option value="regular">Regular Building Bricks</option>
+              <option value="special">Special Firing-Condition</option>
+              <option value="other">Other Clay Materials (e.g. Brick Roda)</option>
+              <option value="roofing">Roofing Materials (Tiles)</option>
+            </select>
+          </div>
+          <div id="pf-brick-grade-fields" class="contents">
+            <div class="space-y-1.5">
+              <label for="pf-grade" class="block text-sm font-medium text-charcoal">Short Grade Key *</label>
+              <input id="pf-grade" name="grade" required placeholder="1, 1.5, 2, 3, 4, Roda" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-trad-grade" class="block text-sm font-medium text-charcoal">Traditional Grade Label</label>
+              <input id="pf-trad-grade" name="traditional_grade" placeholder="e.g. Awwal / No. 1" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-firing" class="block text-sm font-medium text-charcoal">Firing Condition</label>
+              <input id="pf-firing" name="firing_condition" placeholder="e.g. Properly fired / Under-burnt" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Category-specific Roofing Tile Specifications (hidden for bricks) -->
+        <div id="pf-roofing-fields" hidden class="bg-[#fcf9f4] border border-brick/40 border-t-[3px] border-t-brick p-4 sm:p-5 space-y-4">
+          <p class="text-xs font-semibold uppercase tracking-[0.1em] text-brick">
+            Roofing Tile Specifications (leave blank until confirmed — never invent values)
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 [&>*]:min-w-0">
+            <div class="space-y-1.5">
+              <label for="pf-material-hi" class="block text-sm font-medium text-charcoal">Material (Hindi)</label>
+              <input id="pf-material-hi" name="material_hi" placeholder="e.g. प्राकृतिक मिट्टी / टेराकोटा" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-material-en" class="block text-sm font-medium text-charcoal">Material (English)</label>
+              <input id="pf-material-en" name="material_en" placeholder="e.g. Natural clay / terracotta" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-mfg-method" class="block text-sm font-medium text-charcoal">Manufacturing Method</label>
+              <select id="pf-mfg-method" name="manufacturing_method" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick">
+                <option value="">Not specified / pending</option>
+                <option value="handmade">Handmade</option>
+                <option value="machine_made">Machine-made</option>
+                <option value="other">Other method</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-tile-profile" class="block text-sm font-medium text-charcoal">Tile Profile / Type</label>
+              <input id="pf-tile-profile" name="tile_profile" placeholder="Leave blank until confirmed" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-dimensions" class="block text-sm font-medium text-charcoal">Dimensions</label>
+              <input id="pf-dimensions" name="dimensions" placeholder="Leave blank until confirmed" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-weight" class="block text-sm font-medium text-charcoal">Weight per Tile</label>
+              <input id="pf-weight" name="weight_per_tile" placeholder="Leave blank until confirmed" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-colour-hi" class="block text-sm font-medium text-charcoal">Colour (Hindi)</label>
+              <input id="pf-colour-hi" name="colour_hi" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-colour-en" class="block text-sm font-medium text-charcoal">Colour (English)</label>
+              <input id="pf-colour-en" name="colour_en" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-moq" class="block text-sm font-medium text-charcoal">Minimum Order Qty (pieces)</label>
+              <input id="pf-moq" name="min_order_quantity" type="number" step="1" min="1" placeholder="Optional" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-finish-hi" class="block text-sm font-medium text-charcoal">Finish (Hindi)</label>
+              <input id="pf-finish-hi" name="finish_hi" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-finish-en" class="block text-sm font-medium text-charcoal">Finish (English)</label>
+              <input id="pf-finish-en" name="finish_en" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="pf-alt-names" class="block text-sm font-medium text-charcoal">Alt / Search Names (comma-separated)</label>
+              <input id="pf-alt-names" name="alt_names" placeholder="Khaprail, Terracotta Roof Tiles, खपरैल" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick" />
+            </div>
+            <div class="space-y-1.5 md:col-span-2 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="pf-install-hi" class="block text-sm font-medium text-charcoal">Installation Info (Hindi)</label>
+                <textarea id="pf-install-hi" name="installation_info_hi" rows="2" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick"></textarea>
+              </div>
+              <div class="space-y-1.5">
+                <label for="pf-install-en" class="block text-sm font-medium text-charcoal">Installation Info (English)</label>
+                <textarea id="pf-install-en" name="installation_info_en" rows="2" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pricing / Contact for Price -->
+        <div class="bg-ivory border border-rule p-4 sm:p-5 space-y-4">
+          <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-charcoal cursor-pointer">
+            <input id="pf-price-on-request" name="price_on_request" type="checkbox" class="w-4 h-4 accent-brick" />
+            <span>Contact for Price (unconfirmed — leaves price NULL and disables calculator)</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 [&>*]:min-w-0">
+            <div class="space-y-1.5">
+              <label for="pf-price-brick" id="pf-price-unit-label" class="block text-sm font-medium text-charcoal">Price per Brick (₹)</label>
+              <input id="pf-price-brick" name="price_per_brick" type="number" step="0.01" min="0.01" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white disabled:bg-surface-subtle disabled:text-muted focus:border-brick" />
+            </div>
+            <div id="pf-price-1000-wrap" class="space-y-1.5">
+              <label for="pf-price-1000" class="block text-sm font-medium text-charcoal">Price per 1,000 Bricks (₹)</label>
+              <input id="pf-price-1000" name="price_per_1000" type="number" step="0.01" min="0.01" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white disabled:bg-surface-subtle disabled:text-muted focus:border-brick" />
+            </div>
+            <div id="pf-price-100-wrap" hidden class="space-y-1.5">
+              <label for="pf-price-100" class="block text-sm font-medium text-charcoal">Price per 100 Tiles (₹, optional)</label>
+              <input id="pf-price-100" name="price_per_100" type="number" step="0.01" min="0.01" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white disabled:bg-surface-subtle disabled:text-muted focus:border-brick" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bilingual Details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 [&>*]:min-w-0">
+          <div class="space-y-1.5">
+            <label for="pf-app-hi" class="block text-sm font-medium text-charcoal">Appearance (Hindi)</label>
+            <input id="pf-app-hi" name="appearance_hi" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-app-en" class="block text-sm font-medium text-charcoal">Appearance (English)</label>
+            <input id="pf-app-en" name="appearance_en" class="w-full min-h-[44px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-desc-hi" class="block text-sm font-medium text-charcoal">Description (Hindi) *</label>
+            <textarea id="pf-desc-hi" name="description_hi" rows="3" required class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-desc-en" class="block text-sm font-medium text-charcoal">Description (English) *</label>
+            <textarea id="pf-desc-en" name="description_en" rows="3" required class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-char-hi" class="block text-sm font-medium text-charcoal">Characteristics (Hindi — one per line)</label>
+            <textarea id="pf-char-hi" name="characteristics_hi" rows="3" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-char-en" class="block text-sm font-medium text-charcoal">Characteristics (English — one per line)</label>
+            <textarea id="pf-char-en" name="characteristics_en" rows="3" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-apps-hi" class="block text-sm font-medium text-charcoal">Applications (Hindi — one per line)</label>
+            <textarea id="pf-apps-hi" name="applications_hi" rows="3" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-apps-en" class="block text-sm font-medium text-charcoal">Applications (English — one per line)</label>
+            <textarea id="pf-apps-en" name="applications_en" rows="3" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-warn-hi" class="block text-sm font-medium text-charcoal">Suitability Warning (Hindi — optional)</label>
+            <textarea id="pf-warn-hi" name="suitability_warning_hi" rows="2" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pf-warn-en" class="block text-sm font-medium text-charcoal">Suitability Warning (English — optional)</label>
+            <textarea id="pf-warn-en" name="suitability_warning_en" rows="2" class="w-full px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"></textarea>
+          </div>
+        </div>
+
+        <!-- Product Image Upload -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start border-t border-rule pt-4 [&>*]:min-w-0">
+          <div class="md:col-span-3">
+            <div class="aspect-[4/3] bg-ivory border border-rule flex items-center justify-center overflow-hidden">
+              <img id="pf-image-preview" alt="Product preview" class="hidden w-full h-full object-cover" />
+              <span id="pf-image-empty" class="text-xs text-muted px-2 text-center">No image set</span>
+            </div>
+          </div>
+          <div class="md:col-span-9 space-y-3">
+            <div class="space-y-1.5">
+              <label for="pf-image-file" class="block text-sm font-medium text-charcoal">Upload Product Image (JPEG, PNG, WebP, AVIF · max 5 MB)</label>
+              <input id="pf-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="block w-full text-sm text-ink-secondary file:mr-3 file:py-2 file:px-3 file:border file:border-rule-strong file:bg-ivory file:text-charcoal file:text-xs file:font-medium file:rounded-[2px] hover:file:bg-surface-subtle" />
+            </div>
+            <input type="hidden" id="pf-image-url" name="image_url" />
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="space-y-1">
+                <label for="pf-sort-order" class="block text-xs font-medium text-muted uppercase tracking-[0.06em]">Display Order</label>
+                <input id="pf-sort-order" name="sort_order" type="number" value="0" class="w-28 min-h-[42px] px-3 py-1.5 border border-rule-strong rounded-[2px] text-sm bg-white" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-charcoal mt-5 cursor-pointer">
+                <input id="pf-published" name="is_published" type="checkbox" checked class="w-4 h-4 accent-brick" />
+                <span>Published on website</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-rule flex flex-col sm:flex-row gap-3">
+          <button type="submit" id="pf-submit" class="btn-primary w-full sm:w-auto cursor-pointer">
+            Save Product
+          </button>
+          <button type="button" id="btn-cancel-product-bottom" class="btn-secondary w-full sm:w-auto cursor-pointer">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div id="products-loading" class="bg-white border border-rule p-8 text-sm text-muted">
+      Loading products...
+    </div>
+
+    <div id="products-empty" class="hidden bg-white border border-rule p-8 text-sm text-muted">
+      No products found in Supabase. Click “+ Add Product” or run seed SQL <code>002_all_traditional_bricks.sql</code> and <code>003_red_clay_roofing_tiles.sql</code>.
+    </div>
+
+    <!-- Mobile Stacked Product Cards -->
+    <div id="products-cards" class="hidden md:hidden space-y-3"></div>
+
+    <!-- Tablet & Desktop Products Table -->
+    <div id="products-table-wrap" class="hidden md:block bg-white border border-rule overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-ivory border-b border-rule text-xs uppercase tracking-[0.08em] text-muted">
+          <tr>
+            <th class="py-3 px-4 font-semibold">Order</th>
+            <th class="py-3 px-4 font-semibold">Product</th>
+            <th class="py-3 px-4 font-semibold">Category</th>
+            <th class="py-3 px-4 font-semibold">Price / Brick</th>
+            <th class="py-3 px-4 font-semibold">Price / 1,000</th>
+            <th class="py-3 px-4 font-semibold">Status</th>
+            <th class="py-3 px-4 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="products-tbody" class="divide-y divide-rule text-sm"></tbody>
+      </table>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import {
+    adminListProducts,
+    adminCreateProduct,
+    adminUpdateProduct,
+    adminToggleProductPublished,
+    adminDeleteProduct,
+    adminUploadMedia,
+    PRODUCT_CATEGORY_LABELS,
+  } from '@lib/admin-api.js';
+  import { validateMediaFile } from '@lib/api.js';
+
+  let productsState = [];
+
+  const formPanel = document.getElementById('product-form-panel');
+  const form = document.getElementById('product-form');
+  const formTitle = document.getElementById('product-form-title');
+  const submitBtn = document.getElementById('pf-submit');
+  const fileInput = document.getElementById('pf-image-file');
+  const imgPreview = document.getElementById('pf-image-preview');
+  const imgEmpty = document.getElementById('pf-image-empty');
+  const imgUrlInput = document.getElementById('pf-image-url');
+  const priceOnReqCheck = document.getElementById('pf-price-on-request');
+  const p1Input = document.getElementById('pf-price-brick');
+  const p1000Input = document.getElementById('pf-price-1000');
+  const p100Input = document.getElementById('pf-price-100');
+  const categorySelect = document.getElementById('pf-category');
+  const brickGradeFields = document.getElementById('pf-brick-grade-fields');
+  const gradeInput = document.getElementById('pf-grade');
+  const roofingFields = document.getElementById('pf-roofing-fields');
+  const priceUnitLabel = document.getElementById('pf-price-unit-label');
+  const price1000Wrap = document.getElementById('pf-price-1000-wrap');
+  const price100Wrap = document.getElementById('pf-price-100-wrap');
+
+  function formatINR(num) {
+    if (num == null || num === '') return 'Contact for Price';
+    const val = Number(num);
+    if (!Number.isFinite(val)) return 'Contact for Price';
+    const dec = !Number.isInteger(val);
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: dec ? 2 : 0,
+      maximumFractionDigits: dec ? 2 : 0,
+    }).format(val);
+  }
+
+  function syncCategoryFields() {
+    const isRoofing = categorySelect?.value === 'roofing';
+    if (brickGradeFields) brickGradeFields.hidden = isRoofing;
+    if (gradeInput) {
+      gradeInput.required = !isRoofing;
+      gradeInput.disabled = isRoofing;
+    }
+    if (roofingFields) roofingFields.hidden = !isRoofing;
+    if (priceUnitLabel) {
+      priceUnitLabel.textContent = isRoofing ? 'Price per Tile (₹)' : 'Price per Brick (₹)';
+    }
+    if (price1000Wrap) price1000Wrap.hidden = isRoofing;
+    if (price100Wrap) price100Wrap.hidden = !isRoofing;
+    syncPriceInputs();
+  }
+
+  function syncPriceInputs() {
+    const disabled = Boolean(priceOnReqCheck?.checked);
+    p1Input.disabled = disabled;
+    p1000Input.disabled = disabled;
+    if (p100Input) p100Input.disabled = disabled;
+    if (disabled) {
+      p1Input.value = '';
+      p1000Input.value = '';
+      if (p100Input) p100Input.value = '';
+    }
+  }
+
+  function setPreview(url) {
+    if (url) {
+      imgPreview.src = url;
+      imgPreview.classList.remove('hidden');
+      imgEmpty.classList.add('hidden');
+    } else {
+      imgPreview.removeAttribute('src');
+      imgPreview.classList.add('hidden');
+      imgEmpty.classList.remove('hidden');
+    }
+  }
+
+  function openForm(product = null) {
+    form.reset();
+    fileInput.value = '';
+    document.getElementById('pf-id').value = product?.id || '';
+    document.getElementById('pf-name-hi').value = product?.name_hi || '';
+    document.getElementById('pf-name-en').value = product?.name_en || '';
+    document.getElementById('pf-slug').value = product?.slug || '';
+    document.getElementById('pf-local-hi').value = product?.local_name_hi || '';
+    document.getElementById('pf-local-en').value = product?.local_name_en || '';
+    document.getElementById('pf-category').value = product?.category || 'regular';
+    document.getElementById('pf-grade').value = product?.grade || '';
+    document.getElementById('pf-trad-grade').value = product?.traditional_grade || '';
+    document.getElementById('pf-firing').value = product?.firing_condition || '';
+    document.getElementById('pf-material-hi').value = product?.material_hi || '';
+    document.getElementById('pf-material-en').value = product?.material_en || '';
+    document.getElementById('pf-mfg-method').value = product?.manufacturing_method || '';
+    document.getElementById('pf-tile-profile').value = product?.tile_profile || '';
+    document.getElementById('pf-dimensions').value = product?.dimensions || '';
+    document.getElementById('pf-weight').value = product?.weight_per_tile || '';
+    document.getElementById('pf-colour-hi').value = product?.colour_hi || '';
+    document.getElementById('pf-colour-en').value = product?.colour_en || '';
+    document.getElementById('pf-finish-hi').value = product?.finish_hi || '';
+    document.getElementById('pf-finish-en').value = product?.finish_en || '';
+    document.getElementById('pf-install-hi').value = product?.installation_info_hi || '';
+    document.getElementById('pf-install-en').value = product?.installation_info_en || '';
+    document.getElementById('pf-moq').value = product?.min_order_quantity ?? '';
+    document.getElementById('pf-alt-names').value = (product?.alt_names || []).join(', ');
+    document.getElementById('pf-app-hi').value = product?.appearance_hi || '';
+    document.getElementById('pf-app-en').value = product?.appearance_en || '';
+    document.getElementById('pf-desc-hi').value = product?.description_hi || '';
+    document.getElementById('pf-desc-en').value = product?.description_en || '';
+    document.getElementById('pf-char-hi').value = (product?.characteristics_hi || []).join('\n');
+    document.getElementById('pf-char-en').value = (product?.characteristics_en || []).join('\n');
+    document.getElementById('pf-apps-hi').value = (product?.applications_hi || []).join('\n');
+    document.getElementById('pf-apps-en').value = (product?.applications_en || []).join('\n');
+    document.getElementById('pf-warn-hi').value = product?.suitability_warning_hi || '';
+    document.getElementById('pf-warn-en').value = product?.suitability_warning_en || '';
+    document.getElementById('pf-sort-order').value = product?.sort_order ?? 0;
+    document.getElementById('pf-published').checked = product ? Boolean(product.is_published) : true;
+    priceOnReqCheck.checked = product ? Boolean(product.price_on_request) : false;
+    p1Input.value = product?.price_per_brick ?? '';
+    p1000Input.value = product?.price_per_1000 ?? '';
+    if (p100Input) p100Input.value = product?.price_per_100 ?? '';
+    syncCategoryFields();
+    imgUrlInput.value = product?.image_url || '';
+    setPreview(product?.image_url || '');
+    formTitle.textContent = product ? `Edit: ${product.name_en}` : 'Add Product';
+    formPanel.hidden = false;
+    formPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function closeForm() {
+    formPanel.hidden = true;
+    form.reset();
+    syncPriceInputs();
+    setPreview('');
+  }
+
+  function renderProducts() {
+    const loading = document.getElementById('products-loading');
+    const empty = document.getElementById('products-empty');
+    const wrap = document.getElementById('products-table-wrap');
+    const cards = document.getElementById('products-cards');
+    const tbody = document.getElementById('products-tbody');
+
+    loading.classList.add('hidden');
+    tbody.textContent = '';
+    if (cards) cards.textContent = '';
+
+    if (!productsState.length) {
+      empty.classList.remove('hidden');
+      wrap.classList.add('hidden');
+      cards?.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    wrap.classList.remove('hidden');
+    cards?.classList.remove('hidden');
+
+    productsState.forEach((product) => {
+      const isRoofing = product.category === 'roofing';
+      const catLabel = PRODUCT_CATEGORY_LABELS[product.category] || 'Regular';
+      const isReq = Boolean(product.price_on_request) || product.price_per_brick == null;
+
+      const handleToggle = async () => {
+        const { ok, error } = await adminToggleProductPublished(product.id, !product.is_published);
+        if (error) {
+          if (window.adminHandleAuthError?.(error)) return;
+          window.adminNotify(error.message, 'error');
+          return;
+        }
+        if (ok) {
+          window.adminNotify(`Product ${!product.is_published ? 'published' : 'unpublished'}.`);
+          await loadProducts();
+        }
+      };
+
+      const handleDelete = async () => {
+        const confirmed = await window.adminConfirm({
+          title: 'Delete product?',
+          message: `Permanently delete “${product.name_en}” from the database? This cannot be undone.`,
+          confirmLabel: 'Delete',
+        });
+        if (!confirmed) return;
+        const { ok, error } = await adminDeleteProduct(product.id);
+        if (error) {
+          if (window.adminHandleAuthError?.(error)) return;
+          window.adminNotify(error.message, 'error');
+          return;
+        }
+        if (ok) {
+          window.adminNotify('Product deleted.');
+          await loadProducts();
+        }
+      };
+
+      // Mobile card
+      if (cards) {
+        const card = document.createElement('article');
+        card.className = 'bg-white border border-rule p-4 space-y-3';
+        const top = document.createElement('div');
+        top.className = 'flex items-start justify-between gap-3';
+        const tWrap = document.createElement('div');
+        tWrap.className = 'min-w-0';
+        const nm = document.createElement('h3');
+        nm.className = 'font-medium text-charcoal';
+        nm.textContent = product.name_en;
+        const sub = document.createElement('p');
+        sub.className = 'text-xs text-muted break-words';
+        sub.textContent = `${product.name_hi} · ${catLabel}`;
+        tWrap.append(nm, sub);
+        const mToggle = document.createElement('button');
+        mToggle.type = 'button';
+        mToggle.className = product.is_published
+          ? 'text-xs font-semibold px-2.5 py-1 border border-charcoal/40 bg-ivory text-charcoal rounded-[2px] shrink-0 min-h-[36px]'
+          : 'text-xs font-medium px-2.5 py-1 border border-rule-strong bg-white text-muted rounded-[2px] shrink-0 min-h-[36px]';
+        mToggle.textContent = product.is_published ? 'Published' : 'Draft';
+        mToggle.addEventListener('click', handleToggle);
+        top.append(tWrap, mToggle);
+
+        const prices = document.createElement('div');
+        prices.className = 'text-xs border-y border-rule py-2.5 text-charcoal font-medium';
+        prices.textContent = isReq
+          ? 'Contact for Price'
+          : isRoofing
+            ? `${formatINR(product.price_per_brick)} / tile${product.price_per_100 != null ? ` · ${formatINR(product.price_per_100)} / 100` : ''}`
+            : `${formatINR(product.price_per_brick)} / brick · ${formatINR(product.price_per_1000)} / 1,000`;
+
+        const act = document.createElement('div');
+        act.className = 'flex items-center gap-3';
+        const mEdit = document.createElement('button');
+        mEdit.type = 'button';
+        mEdit.className = 'btn-secondary flex-1 !min-h-[42px] !py-1.5 !text-xs';
+        mEdit.textContent = 'Edit';
+        mEdit.addEventListener('click', () => openForm(product));
+        const mDel = document.createElement('button');
+        mDel.type = 'button';
+        mDel.className = 'px-4 min-h-[42px] border border-brick/40 text-brick text-xs font-medium rounded-[2px]';
+        mDel.textContent = 'Delete';
+        mDel.addEventListener('click', handleDelete);
+        act.append(mEdit, mDel);
+        card.append(top, prices, act);
+        cards.appendChild(card);
+      }
+
+      // Desktop row
+      const tr = document.createElement('tr');
+      const tdOrder = document.createElement('td');
+      tdOrder.className = 'py-3.5 px-4 text-muted font-medium';
+      tdOrder.textContent = String(product.sort_order ?? 0);
+
+      const tdProd = document.createElement('td');
+      tdProd.className = 'py-3.5 px-4';
+      const enTitle = document.createElement('p');
+      enTitle.className = 'font-medium text-charcoal';
+      enTitle.textContent = product.name_en;
+      const hiSub = document.createElement('p');
+      hiSub.className = 'text-xs text-muted';
+      hiSub.textContent = `${product.name_hi} · /${product.slug}/`;
+      tdProd.append(enTitle, hiSub);
+
+      const tdCat = document.createElement('td');
+      tdCat.className = 'py-3.5 px-4 text-xs text-ink-secondary';
+      tdCat.textContent = catLabel;
+
+      const tdP1 = document.createElement('td');
+      tdP1.className = isReq ? 'py-3.5 px-4 text-xs font-medium text-brick' : 'py-3.5 px-4 font-medium text-charcoal';
+      tdP1.textContent = isReq
+        ? 'Contact for Price'
+        : isRoofing
+          ? `${formatINR(product.price_per_brick)} / tile`
+          : formatINR(product.price_per_brick);
+
+      const tdP1000 = document.createElement('td');
+      tdP1000.className = 'py-3.5 px-4 text-ink-secondary';
+      tdP1000.textContent = isReq
+        ? '—'
+        : isRoofing
+          ? (product.price_per_100 != null ? `${formatINR(product.price_per_100)} / 100` : '—')
+          : formatINR(product.price_per_1000);
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'py-3.5 px-4';
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = product.is_published
+        ? 'text-xs font-semibold px-2.5 py-1 border border-charcoal/40 bg-ivory text-charcoal rounded-[2px] cursor-pointer'
+        : 'text-xs font-medium px-2.5 py-1 border border-rule-strong bg-white text-muted rounded-[2px] cursor-pointer';
+      toggleBtn.textContent = product.is_published ? 'Published' : 'Draft';
+      toggleBtn.addEventListener('click', handleToggle);
+      tdStatus.appendChild(toggleBtn);
+
+      const tdActions = document.createElement('td');
+      tdActions.className = 'py-3.5 px-4 text-right whitespace-nowrap space-x-3';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'text-xs font-medium text-charcoal hover:text-brick underline cursor-pointer';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openForm(product));
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'text-xs font-medium text-brick hover:underline cursor-pointer';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', handleDelete);
+      tdActions.append(editBtn, delBtn);
+
+      tr.append(tdOrder, tdProd, tdCat, tdP1, tdP1000, tdStatus, tdActions);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadProducts() {
+    const { products, error } = await adminListProducts();
+    if (error) {
+      if (window.adminHandleAuthError?.(error)) return;
+      document.getElementById('products-loading').classList.add('hidden');
+      window.adminNotify(error.message, 'error');
+      return;
+    }
+    productsState = products;
+    renderProducts();
+  }
+
+  priceOnReqCheck?.addEventListener('change', syncPriceInputs);
+  categorySelect?.addEventListener('change', syncCategoryFields);
+
+  fileInput?.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const validation = validateMediaFile(file);
+    if (!validation.valid) {
+      window.adminNotify(validation.error, 'error');
+      fileInput.value = '';
+      return;
+    }
+    setPreview(URL.createObjectURL(file));
+  });
+
+  document.getElementById('btn-new-product')?.addEventListener('click', () => openForm(null));
+  document.getElementById('btn-cancel-product')?.addEventListener('click', closeForm);
+  document.getElementById('btn-cancel-product-bottom')?.addEventListener('click', closeForm);
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving...';
+
+    try {
+      let imageUrl = imgUrlInput.value.trim() || null;
+      const selectedFile = fileInput.files?.[0];
+      if (selectedFile) {
+        const upload = await adminUploadMedia(selectedFile, 'products');
+        if (upload.error) {
+          if (window.adminHandleAuthError?.(upload.error)) return;
+          window.adminNotify(upload.error.message, 'error');
+          return;
+        }
+        imageUrl = upload.publicUrl;
+      }
+
+      const fd = new FormData(form);
+      const id = String(fd.get('id') || '').trim();
+      const splitLines = (val) =>
+        String(val || '')
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+      const priceOnReq = Boolean(priceOnReqCheck?.checked);
+      const isRoofing = fd.get('category') === 'roofing';
+      const splitComma = (val) =>
+        String(val || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+      const payload = {
+        name_hi: fd.get('name_hi'),
+        name_en: fd.get('name_en'),
+        slug: fd.get('slug'),
+        local_name_hi: fd.get('local_name_hi'),
+        local_name_en: fd.get('local_name_en'),
+        alt_names: isRoofing ? splitComma(fd.get('alt_names')) : [],
+        category: fd.get('category'),
+        grade: isRoofing ? null : fd.get('grade'),
+        traditional_grade: isRoofing ? 'Roofing Materials' : fd.get('traditional_grade'),
+        firing_condition: isRoofing ? null : fd.get('firing_condition'),
+        material_hi: isRoofing ? fd.get('material_hi') : null,
+        material_en: isRoofing ? fd.get('material_en') : null,
+        manufacturing_method: isRoofing ? fd.get('manufacturing_method') : null,
+        tile_profile: isRoofing ? fd.get('tile_profile') : null,
+        dimensions: isRoofing ? fd.get('dimensions') : null,
+        weight_per_tile: isRoofing ? fd.get('weight_per_tile') : null,
+        colour_hi: isRoofing ? fd.get('colour_hi') : null,
+        colour_en: isRoofing ? fd.get('colour_en') : null,
+        finish_hi: isRoofing ? fd.get('finish_hi') : null,
+        finish_en: isRoofing ? fd.get('finish_en') : null,
+        installation_info_hi: isRoofing ? fd.get('installation_info_hi') : null,
+        installation_info_en: isRoofing ? fd.get('installation_info_en') : null,
+        min_order_quantity: isRoofing ? fd.get('min_order_quantity') : null,
+        appearance_hi: fd.get('appearance_hi'),
+        appearance_en: fd.get('appearance_en'),
+        description_hi: fd.get('description_hi'),
+        description_en: fd.get('description_en'),
+        characteristics_hi: splitLines(fd.get('characteristics_hi')),
+        characteristics_en: splitLines(fd.get('characteristics_en')),
+        applications_hi: splitLines(fd.get('applications_hi')),
+        applications_en: splitLines(fd.get('applications_en')),
+        suitability_warning_hi: fd.get('suitability_warning_hi'),
+        suitability_warning_en: fd.get('suitability_warning_en'),
+        price_on_request: priceOnReq,
+        price_per_brick: priceOnReq ? null : fd.get('price_per_brick'),
+        price_per_1000: priceOnReq || isRoofing ? null : fd.get('price_per_1000'),
+        price_per_100: priceOnReq || !isRoofing ? null : fd.get('price_per_100'),
+        sort_order: fd.get('sort_order'),
+        is_published: document.getElementById('pf-published').checked,
+        image_url: imageUrl,
+      };
+
+      const res = id
+        ? await adminUpdateProduct(id, payload)
+        : await adminCreateProduct(payload);
+
+      if (res.error) {
+        if (window.adminHandleAuthError?.(res.error)) return;
+        window.adminNotify(res.error.message, 'error');
+        return;
+      }
+
+      window.adminNotify(id ? 'Product updated successfully.' : 'Product added successfully.');
+      closeForm();
+      await loadProducts();
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Product';
+    }
+  });
+
+  window.addEventListener('admin:ready', loadProducts);
+</script>

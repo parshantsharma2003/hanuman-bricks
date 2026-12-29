@@ -1,0 +1,26 @@
+---
+import { getTranslations } from '@i18n/utils.js';
+import PageHeader from '@components/PageHeader.astro';
+import ContactSection from '@components/home/ContactSection.astro';
+import EnquiryForm from '@components/EnquiryForm.astro';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const p = t.pages.contact;
+---
+
+<PageHeader
+  lang={lang}
+  eyebrow={p.eyebrow}
+  heading={p.heading}
+  subtitle={p.subtitle}
+  breadcrumbs={[{ label: t.nav.contact }]}
+/>
+
+<ContactSection lang={lang} />
+
+<section class="bg-ivory border-t border-rule">
+  <div class="site-container py-12 sm:py-16 max-w-4xl">
+    <EnquiryForm lang={lang} formId={`brick-enquiry-form-${lang}`} />
+  </div>
+</section>

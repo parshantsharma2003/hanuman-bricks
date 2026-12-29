@@ -1,0 +1,130 @@
+---
+import { Phone, MessageCircle, MapPin } from '@lucide/astro';
+import {
+  BUSINESS_INFO,
+  getDirectionsUrl,
+  getPhoneHref,
+  getWhatsAppUrl,
+  isPhoneConfigured,
+  isWhatsAppConfigured,
+} from '@lib/business.js';
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+
+const { lang = 'hi' } = Astro.props;
+const t = getTranslations(lang);
+const whatsappHref = getWhatsAppUrl(t.common.whatsappDefaultMessage);
+const phoneHref = getPhoneHref('#contact');
+const directionsHref = getDirectionsUrl();
+const needsContactConfig = !isPhoneConfigured || !isWhatsAppConfigured;
+---
+
+<section id="contact" class="bg-ivory">
+  <div class="site-container py-14 sm:py-20">
+    <div class="border border-rule-strong bg-white grid grid-cols-1 lg:grid-cols-12">
+      <!-- Address & Business Details -->
+      <div class="lg:col-span-6 p-6 sm:p-10 lg:p-12 border-b lg:border-b-0 lg:border-r border-rule space-y-5">
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+            {t.contact.eyebrow}
+          </p>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-charcoal">
+            {t.contact.heading}
+          </h2>
+          <p class="text-base text-ink-secondary">
+            {t.contact.subtitle}
+          </p>
+        </div>
+
+        <div class="pt-4 border-t border-rule space-y-1.5">
+          <p class="font-serif text-xl font-semibold text-charcoal">
+            {BUSINESS_INFO.name.en}
+          </p>
+          <p class="text-xs font-semibold uppercase tracking-[0.1em] text-muted pt-2">
+            {t.contact.addressLabel}
+          </p>
+          <address class="not-italic text-base text-charcoal leading-relaxed">
+            {BUSINESS_INFO.address.lines[lang].map((line, index) => (
+              <>
+                {line}
+                {index < BUSINESS_INFO.address.lines[lang].length - 1 && <br />}
+              </>
+            ))}
+          </address>
+          <div class="pt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium">
+            <a href={BUSINESS_INFO.social.facebook} target="_blank" rel="noopener noreferrer" class="text-ink-secondary hover:text-brick underline underline-offset-4 min-h-[32px] inline-flex items-center">Facebook</a>
+            <a href={BUSINESS_INFO.social.instagram} target="_blank" rel="noopener noreferrer" class="text-ink-secondary hover:text-brick underline underline-offset-4 min-h-[32px] inline-flex items-center">Instagram</a>
+            <a href={BUSINESS_INFO.social.youtube} target="_blank" rel="noopener noreferrer" class="text-ink-secondary hover:text-brick underline underline-offset-4 min-h-[32px] inline-flex items-center">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Action Panel -->
+      <div class="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center gap-4 bg-ivory/45">
+        {isPhoneConfigured && (
+          <a
+            href={phoneHref}
+            class="btn-charcoal w-full justify-between !px-5 !py-3.5"
+          >
+            <span class="inline-flex items-center gap-2.5">
+              <Phone class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.contact.callCta}</span>
+            </span>
+            <span class="text-xs font-normal text-white/80">
+              {BUSINESS_INFO.contact.phoneDisplay}
+            </span>
+          </a>
+        )}
+
+        {isWhatsAppConfigured && (
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary w-full justify-between !px-5 !py-3.5"
+          >
+            <span class="inline-flex items-center gap-2.5">
+              <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t.contact.whatsappCta}</span>
+            </span>
+            <span class="text-xs font-normal text-white/85">
+              {t.common.whatsappLabel}
+            </span>
+          </a>
+        )}
+
+        <a
+          href={`${getLocalizedPath('/contact/', lang)}#enquiry`}
+          class="btn-primary w-full justify-between !px-5 !py-3.5"
+        >
+          <span>{t.form.submit}</span>
+          <span class="text-xs font-normal text-white/85">{t.nav.contact}</span>
+        </a>
+
+        <a
+          href={directionsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary w-full justify-between !px-5 !py-3.5 bg-white"
+        >
+          <span class="inline-flex items-center gap-2.5">
+            <MapPin class="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{t.contact.directionsCta}</span>
+          </span>
+          <span class="text-xs font-normal text-muted">{t.common.mapsLabel}</span>
+        </a>
+
+        {!BUSINESS_INFO.contact.mapUrl && (
+          <p class="text-xs text-muted pt-1">
+            {t.contact.directionsNote}
+          </p>
+        )}
+
+        {needsContactConfig && (
+          <p class="text-xs text-brick border-l-2 border-brick pl-3 py-1 bg-brick-tint/60">
+            {t.common.phonePendingNotice}
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

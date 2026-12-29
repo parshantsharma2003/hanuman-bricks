@@ -1,0 +1,455 @@
+---
+import AdminLayout from '@layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Enquiries" heading="Enquiry Management" activeNav="enquiries">
+  <div class="space-y-6">
+    <!-- Search & Filter Bar -->
+    <section class="bg-white border border-rule p-4 sm:p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-5 space-y-1">
+          <label for="enq-search" class="block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            Search Name or Phone
+          </label>
+          <input
+            id="enq-search"
+            type="search"
+            placeholder="Search customer name or phone..."
+            class="w-full min-h-[42px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-ivory/30 focus:bg-white focus:border-brick"
+          />
+        </div>
+
+        <div class="lg:col-span-3 space-y-1">
+          <label for="enq-filter-status" class="block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            Status
+          </label>
+          <select
+            id="enq-filter-status"
+            class="w-full min-h-[42px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick"
+          >
+            <option value="">All statuses</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="quoted">Quoted</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3 space-y-1">
+          <label for="enq-filter-product" class="block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            Product
+          </label>
+          <select
+            id="enq-filter-product"
+            class="w-full min-h-[42px] px-3 py-2 border border-rule-strong rounded-[2px] text-sm bg-white focus:border-brick"
+          >
+            <option value="">All products</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-1">
+          <button
+            type="button"
+            id="enq-reset-filters"
+            class="w-full min-h-[42px] px-3 border border-rule-strong text-xs font-medium text-charcoal hover:bg-ivory rounded-[2px] cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail View Panel -->
+    <section id="enq-detail-panel" hidden class="bg-white border border-rule-strong p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule pb-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.1em] text-brick">Enquiry Details</p>
+          <h2 id="ed-name" class="font-serif text-2xl font-semibold text-charcoal mt-1">—</h2>
+          <p id="ed-date" class="text-xs text-muted mt-0.5">—</p>
+        </div>
+        <button type="button" id="ed-close" class="text-sm text-muted hover:text-charcoal underline cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+        <div>
+          <dt class="text-xs uppercase tracking-[0.08em] text-muted">Phone</dt>
+          <dd id="ed-phone" class="font-medium text-charcoal mt-0.5">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-[0.08em] text-muted">Email</dt>
+          <dd id="ed-email" class="text-charcoal mt-0.5">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-[0.08em] text-muted">Requested Brick</dt>
+          <dd id="ed-product" class="text-charcoal mt-0.5">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-[0.08em] text-muted">Quantity</dt>
+          <dd id="ed-quantity" class="font-medium text-charcoal mt-0.5">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-[0.08em] text-muted">Estimated Brick Cost</dt>
+          <dd id="ed-estimate" class="text-charcoal mt-0.5">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-[0.08em] text-muted">Delivery Location</dt>
+          <dd id="ed-location" class="text-charcoal mt-0.5">—</dd>
+        </div>
+      </dl>
+
+      <div class="border-t border-rule pt-4">
+        <p class="text-xs uppercase tracking-[0.08em] text-muted mb-1">Additional Message</p>
+        <p id="ed-message" class="text-sm text-charcoal whitespace-pre-wrap bg-ivory border border-rule p-4">—</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 pt-2">
+        <a id="ed-call" href="#" class="btn-charcoal !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+          Call Customer
+        </a>
+        <a id="ed-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto">
+          Open WhatsApp Chat
+        </a>
+        <button type="button" id="ed-copy-phone" class="btn-secondary !min-h-[42px] !py-2 !px-4 !text-sm w-full sm:w-auto cursor-pointer">
+          Copy Phone Number
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading & Empty -->
+    <div id="enq-loading" class="bg-white border border-rule p-8 text-sm text-muted">
+      Loading enquiries...
+    </div>
+
+    <div id="enq-empty" class="hidden bg-white border border-rule p-8 text-sm text-muted">
+      No matching enquiries found.
+    </div>
+
+    <!-- Mobile Stacked Enquiry Cards -->
+    <div id="enq-cards" class="hidden md:hidden space-y-3"></div>
+
+    <!-- Tablet & Desktop Enquiries Table -->
+    <div id="enq-table-wrap" class="hidden md:block bg-white border border-rule overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-ivory border-b border-rule text-xs uppercase tracking-[0.08em] text-muted">
+          <tr>
+            <th class="py-3 px-4 font-semibold">Customer</th>
+            <th class="py-3 px-4 font-semibold">Phone</th>
+            <th class="py-3 px-4 font-semibold">Product</th>
+            <th class="py-3 px-4 font-semibold">Quantity</th>
+            <th class="py-3 px-4 font-semibold">Status</th>
+            <th class="py-3 px-4 font-semibold">Submitted</th>
+            <th class="py-3 px-4 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="enq-tbody" class="divide-y divide-rule text-sm"></tbody>
+      </table>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import {
+    adminListEnquiries,
+    adminListProducts,
+    adminUpdateEnquiryStatus,
+    adminDeleteEnquiry,
+    ALLOWED_ENQUIRY_STATUSES,
+    ENQUIRY_STATUS_LABELS,
+  } from '@lib/admin-api.js';
+
+  let enquiriesState = [];
+  let productsById = new Map();
+
+  const searchInput = document.getElementById('enq-search');
+  const statusFilter = document.getElementById('enq-filter-status');
+  const productFilter = document.getElementById('enq-filter-product');
+  const detailPanel = document.getElementById('enq-detail-panel');
+
+  function formatDateTime(iso) {
+    if (!iso) return '—';
+    try {
+      return new Intl.DateTimeFormat('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
+  }
+
+  function cleanDigits(phone) {
+    return String(phone || '').replace(/\D/g, '');
+  }
+
+  function buildCustomerWhatsAppHref(enq) {
+    const digits = cleanDigits(enq.phone);
+    const waNumber = digits.length === 10 ? `91${digits}` : digits;
+    const msg = `Hello ${enq.customer_name || ''}, regarding your brick enquiry (${enq.quantity || ''}) at Hanuman Bhatta Company.`;
+    return `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function showDetail(enq) {
+    const prod = enq.product_id ? productsById.get(enq.product_id) : null;
+    const isRoofing = prod?.category === 'roofing' || enq.product_slug === 'red-clay-roofing-tiles';
+    const qtyUnit = isRoofing ? ' pieces (roofing tiles)' : '';
+    document.getElementById('ed-name').textContent = enq.customer_name || '—';
+    document.getElementById('ed-date').textContent = `${formatDateTime(enq.created_at)} · Preferred language: ${enq.preferred_language === 'en' ? 'English' : 'Hindi'}`;
+    document.getElementById('ed-phone').textContent = enq.phone || '—';
+    document.getElementById('ed-email').textContent = enq.email || '—';
+    document.getElementById('ed-product').textContent = prod
+      ? (isRoofing
+          ? `${prod.name_en} (Roofing Materials)`
+          : `${prod.name_en} (${prod.grade ? `Grade ${prod.grade}` : 'Clay Material'})`)
+      : enq.product_slug || 'Not specified';
+    document.getElementById('ed-quantity').textContent = enq.quantity ? `${enq.quantity}${qtyUnit}` : '—';
+    document.getElementById('ed-estimate').textContent =
+      enq.estimated_cost != null
+        ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(enq.estimated_cost))
+        : (isRoofing ? 'Contact for Price' : '—');
+    document.getElementById('ed-location').textContent = enq.delivery_location || '—';
+    document.getElementById('ed-message').textContent = enq.message || 'No additional message.';
+
+    const telHref = `tel:${String(enq.phone || '').replace(/[^\d+]/g, '')}`;
+    document.getElementById('ed-call').href = telHref;
+    document.getElementById('ed-whatsapp').href = buildCustomerWhatsAppHref(enq);
+
+    const copyBtn = document.getElementById('ed-copy-phone');
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(enq.phone || '');
+        window.adminNotify('Phone number copied.');
+      } catch {
+        window.adminNotify('Could not copy phone number automatically.', 'error');
+      }
+    };
+
+    detailPanel.hidden = false;
+    detailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function getFilteredEnquiries() {
+    const q = String(searchInput.value || '').trim().toLowerCase();
+    const st = statusFilter.value;
+    const pid = productFilter.value;
+
+    return enquiriesState.filter((enq) => {
+      if (st && enq.status !== st) return false;
+      if (pid && enq.product_id !== pid) return false;
+      if (q) {
+        const hay = `${enq.customer_name || ''} ${enq.phone || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderEnquiries() {
+    const loading = document.getElementById('enq-loading');
+    const empty = document.getElementById('enq-empty');
+    const wrap = document.getElementById('enq-table-wrap');
+    const cards = document.getElementById('enq-cards');
+    const tbody = document.getElementById('enq-tbody');
+
+    loading.classList.add('hidden');
+    tbody.textContent = '';
+    if (cards) cards.textContent = '';
+
+    const rows = getFilteredEnquiries();
+    if (!rows.length) {
+      empty.classList.remove('hidden');
+      wrap.classList.add('hidden');
+      cards?.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    wrap.classList.remove('hidden');
+    cards?.classList.remove('hidden');
+
+    rows.forEach((enq) => {
+      const prod = enq.product_id ? productsById.get(enq.product_id) : null;
+      const isRoofing = prod?.category === 'roofing' || enq.product_slug === 'red-clay-roofing-tiles';
+      const qtyDisplay = enq.quantity ? (isRoofing ? `${enq.quantity} tiles` : String(enq.quantity)) : '—';
+
+      const buildStatusSelect = (fullWidth = false) => {
+        const select = document.createElement('select');
+        select.className = fullWidth
+          ? 'w-full min-h-[42px] px-2.5 py-1.5 border border-rule-strong rounded-[2px] text-xs font-medium bg-white focus:border-brick'
+          : 'min-h-[36px] px-2 py-1 border border-rule-strong rounded-[2px] text-xs font-medium bg-white focus:border-brick';
+        select.setAttribute('aria-label', `Status for ${enq.customer_name}`);
+        ALLOWED_ENQUIRY_STATUSES.forEach((s) => {
+          const opt = document.createElement('option');
+          opt.value = s;
+          opt.textContent = ENQUIRY_STATUS_LABELS[s] || s;
+          if (s === enq.status) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', async () => {
+          const prev = enq.status;
+          const next = select.value;
+          const { ok, error } = await adminUpdateEnquiryStatus(enq.id, next);
+          if (error) {
+            select.value = prev;
+            if (window.adminHandleAuthError?.(error)) return;
+            window.adminNotify(error.message, 'error');
+            return;
+          }
+          if (ok) {
+            enq.status = next;
+            window.adminNotify(`Status updated to ${ENQUIRY_STATUS_LABELS[next]}.`);
+            renderEnquiries();
+          }
+        });
+        return select;
+      };
+
+      const handleDelete = async () => {
+        const confirmed = await window.adminConfirm({
+          title: 'Delete enquiry?',
+          message: `Permanently delete the enquiry from “${enq.customer_name}”?`,
+          confirmLabel: 'Delete',
+        });
+        if (!confirmed) return;
+        const { ok, error } = await adminDeleteEnquiry(enq.id);
+        if (error) {
+          if (window.adminHandleAuthError?.(error)) return;
+          window.adminNotify(error.message, 'error');
+          return;
+        }
+        if (ok) {
+          enquiriesState = enquiriesState.filter((item) => item.id !== enq.id);
+          detailPanel.hidden = true;
+          renderEnquiries();
+          window.adminNotify('Enquiry deleted.');
+        }
+      };
+
+      // Mobile card
+      if (cards) {
+        const card = document.createElement('article');
+        card.className = 'bg-white border border-rule p-4 space-y-3';
+        const top = document.createElement('div');
+        top.className = 'space-y-0.5';
+        const nm = document.createElement('h3');
+        nm.className = 'font-medium text-charcoal break-words';
+        nm.textContent = enq.customer_name || '—';
+        const sub = document.createElement('p');
+        sub.className = 'text-xs text-ink-secondary';
+        sub.textContent = `${enq.phone || '—'} · ${prod ? prod.name_en : enq.product_slug || 'General'} · Qty: ${qtyDisplay}`;
+        const dt = document.createElement('p');
+        dt.className = 'text-[0.7rem] text-muted';
+        dt.textContent = formatDateTime(enq.created_at);
+        top.append(nm, sub, dt);
+
+        const stWrap = buildStatusSelect(true);
+        const act = document.createElement('div');
+        act.className = 'flex items-center gap-2.5';
+        const mView = document.createElement('button');
+        mView.type = 'button';
+        mView.className = 'btn-secondary flex-1 !min-h-[42px] !py-1.5 !text-xs';
+        mView.textContent = 'View Details';
+        mView.addEventListener('click', () => showDetail(enq));
+        const mDel = document.createElement('button');
+        mDel.type = 'button';
+        mDel.className = 'px-4 min-h-[42px] border border-brick/40 text-brick text-xs font-medium rounded-[2px]';
+        mDel.textContent = 'Delete';
+        mDel.addEventListener('click', handleDelete);
+        act.append(mView, mDel);
+        card.append(top, stWrap, act);
+        cards.appendChild(card);
+      }
+
+      // Desktop row
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.className = 'py-3.5 px-4 font-medium text-charcoal';
+      tdName.textContent = enq.customer_name || '—';
+
+      const tdPhone = document.createElement('td');
+      tdPhone.className = 'py-3.5 px-4 text-ink-secondary whitespace-nowrap';
+      tdPhone.textContent = enq.phone || '—';
+
+      const tdProd = document.createElement('td');
+      tdProd.className = 'py-3.5 px-4 text-ink-secondary';
+      tdProd.textContent = prod ? prod.name_en : enq.product_slug || '—';
+
+      const tdQty = document.createElement('td');
+      tdQty.className = 'py-3.5 px-4 text-charcoal';
+      tdQty.textContent = qtyDisplay;
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'py-3.5 px-4';
+      tdStatus.appendChild(buildStatusSelect(false));
+
+      const tdDate = document.createElement('td');
+      tdDate.className = 'py-3.5 px-4 text-xs text-muted whitespace-nowrap';
+      tdDate.textContent = formatDateTime(enq.created_at);
+
+      const tdActions = document.createElement('td');
+      tdActions.className = 'py-3.5 px-4 text-right whitespace-nowrap space-x-3';
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = 'text-xs font-medium text-charcoal hover:text-brick underline cursor-pointer';
+      viewBtn.textContent = 'View';
+      viewBtn.addEventListener('click', () => showDetail(enq));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'text-xs font-medium text-brick hover:underline cursor-pointer';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', handleDelete);
+      tdActions.append(viewBtn, delBtn);
+
+      tr.append(tdName, tdPhone, tdProd, tdQty, tdStatus, tdDate, tdActions);
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('ed-close')?.addEventListener('click', () => {
+    detailPanel.hidden = true;
+  });
+
+  searchInput?.addEventListener('input', renderEnquiries);
+  statusFilter?.addEventListener('change', renderEnquiries);
+  productFilter?.addEventListener('change', renderEnquiries);
+  document.getElementById('enq-reset-filters')?.addEventListener('click', () => {
+    searchInput.value = '';
+    statusFilter.value = '';
+    productFilter.value = '';
+    renderEnquiries();
+  });
+
+  window.addEventListener('admin:ready', async () => {
+    const [{ products, error: prodErr }, { enquiries, error: enqErr }] = await Promise.all([
+      adminListProducts(),
+      adminListEnquiries(),
+    ]);
+
+    const err = prodErr || enqErr;
+    if (err) {
+      if (window.adminHandleAuthError?.(err)) return;
+      document.getElementById('enq-loading').classList.add('hidden');
+      window.adminNotify(err.message, 'error');
+      return;
+    }
+
+    productsById = new Map(products.map((p) => [p.id, p]));
+    products.forEach((p) => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name_en;
+      productFilter.appendChild(opt);
+    });
+
+    enquiriesState = enquiries;
+    renderEnquiries();
+  });
+</script>

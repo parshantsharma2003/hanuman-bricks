@@ -1,0 +1,740 @@
+---
+import { MessageCircle, Phone, CheckCircle2 } from '@lucide/astro';
+import { getPublishedProducts } from '@data/products.js';
+import {
+  BUSINESS_INFO,
+  formatINR,
+  getPhoneHref,
+  isPhoneConfigured,
+  isWhatsAppConfigured,
+} from '@lib/business.js';
+import { getTranslations } from '@i18n/utils.js';
+
+const {
+  lang = 'hi',
+  formId = 'brick-enquiry-form',
+  defaultProductSlug = '',
+} = Astro.props;
+
+const t = getTranslations(lang);
+const f = t.form;
+const products = getPublishedProducts();
+const brickProducts = products.filter((p) => p.category !== 'roofing');
+const roofingProducts = products.filter((p) => p.category === 'roofing');
+const whatsappDigits = String(BUSINESS_INFO.contact.whatsapp || '').replace(/\D/g, '');
+const phoneHref = getPhoneHref();
+---
+
+<div id="enquiry" class="bg-white border border-rule p-5 sm:p-8 lg:p-10 space-y-6">
+  <div class="space-y-2">
+    <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal">{f.heading}</h2>
+    <p class="text-sm sm:text-base text-ink-secondary">{f.subtitle}</p>
+  </div>
+
+  <!-- Enquiry ≠ Confirmed Order Process Notice -->
+  <div class="bg-ivory border-l-2 border-brick p-4 sm:p-5 space-y-2">
+    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-brick">
+      {f.processHeading}
+    </p>
+    <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm text-charcoal">
+      {f.processSteps.map((step, idx) => (
+        <li class="flex items-start gap-2">
+          <span class="font-semibold text-brick shrink-0">{idx + 1}.</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <!-- Customer-Friendly Confirmation Card (shown ONLY after Supabase confirms insert) -->
+  <div
+    data-enquiry-confirmation
+    hidden
+    role="status"
+    aria-live="polite"
+    class="bg-ivory border border-charcoal/40 p-5 sm:p-7 space-y-5"
+  >
+    <div class="flex items-start gap-3">
+      <CheckCircle2 class="w-6 h-6 text-brick shrink-0 mt-0.5" aria-hidden="true" />
+      <div class="space-y-1">
+        <h3 class="font-serif text-2xl font-semibold text-charcoal">{f.confirmation.heading}</h3>
+        <p class="text-sm text-ink-secondary leading-relaxed">{f.confirmation.message}</p>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-y border-rule py-4 text-sm">
+      <div>
+        <dt class="text-xs uppercase tracking-[0.08em] text-muted">{f.confirmation.brickLabel}</dt>
+        <dd data-conf-brick class="font-medium text-charcoal mt-0.5">—</dd>
+      </div>
+      <div>
+        <dt class="text-xs uppercase tracking-[0.08em] text-muted">{f.confirmation.qtyLabel}</dt>
+        <dd data-conf-qty class="font-medium text-charcoal mt-0.5">—</dd>
+      </div>
+      <div>
+        <dt class="text-xs uppercase tracking-[0.08em] text-muted">{f.confirmation.estimateLabel}</dt>
+        <dd data-conf-estimate class="font-medium text-charcoal mt-0.5">—</dd>
+      </div>
+      <div>
+        <dt class="text-xs uppercase tracking-[0.08em] text-muted">{f.confirmation.statusLabel}</dt>
+        <dd class="font-medium text-brick mt-0.5">{f.confirmation.statusNew}</dd>
+      </div>
+    </dl>
+
+    <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+      {isWhatsAppConfigured && (
+        <a
+          data-conf-whatsapp
+          href={`https://wa.me/${whatsappDigits}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary w-full sm:w-auto"
+        >
+          <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{t.common.whatsappEnquiry}</span>
+        </a>
+      )}
+      {isPhoneConfigured && (
+        <a href={phoneHref} class="btn-charcoal w-full sm:w-auto">
+          <Phone class="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{BUSINESS_INFO.contact.phoneDisplay}</span>
+        </a>
+      )}
+      <button type="button" data-conf-reset class="btn-secondary w-full sm:w-auto cursor-pointer">
+        {f.confirmation.anotherBtn}
+      </button>
+    </div>
+  </div>
+
+  <!-- Enquiry Form -->
+  <form
+    id={formId}
+    novalidate
+    data-enquiry-form
+    data-lang={lang}
+    data-locale={t.locale}
+    data-whatsapp-digits={whatsappDigits}
+    data-wa-configured={String(isWhatsAppConfigured)}
+    data-msg-name-required={f.validation.nameRequired}
+    data-msg-phone-required={f.validation.phoneRequired}
+    data-msg-phone-invalid={f.validation.phoneInvalid}
+    data-msg-email-invalid={f.validation.emailInvalid}
+    data-msg-quantity-required={f.validation.quantityRequired}
+    data-msg-quantity-invalid={f.validation.quantityInvalid}
+    data-msg-duplicate={f.validation.duplicateGuard}
+    data-msg-error={f.status.error}
+    data-msg-offline={f.status.offlineFallback}
+    data-label-submit={f.submit}
+    data-label-submitting={f.submitting}
+    class="space-y-5"
+  >
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 [&>*]:min-w-0">
+      <!-- Customer Name -->
+      <div class="space-y-1.5">
+        <label for={`${formId}-name`} class="block text-sm font-medium text-charcoal">
+          {f.fields.name.label} <span class="text-brick" aria-hidden="true">*</span>
+        </label>
+        <input
+          id={`${formId}-name`}
+          name="name"
+          type="text"
+          autocomplete="name"
+          required
+          placeholder={f.fields.name.placeholder}
+          aria-describedby={`${formId}-name-error`}
+          class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal placeholder:text-muted/80 focus:bg-white focus:border-brick transition-colors"
+        />
+        <p id={`${formId}-name-error`} data-error-for="name" role="alert" class="hidden text-xs text-brick font-medium"></p>
+      </div>
+
+      <!-- Mobile Number -->
+      <div class="space-y-1.5">
+        <label for={`${formId}-phone`} class="block text-sm font-medium text-charcoal">
+          {f.fields.phone.label} <span class="text-brick" aria-hidden="true">*</span>
+        </label>
+        <input
+          id={`${formId}-phone`}
+          name="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          required
+          placeholder={f.fields.phone.placeholder}
+          aria-describedby={`${formId}-phone-error`}
+          class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal placeholder:text-muted/80 focus:bg-white focus:border-brick transition-colors"
+        />
+        <p id={`${formId}-phone-error`} data-error-for="phone" role="alert" class="hidden text-xs text-brick font-medium"></p>
+      </div>
+
+      <!-- Email (Optional) -->
+      <div class="space-y-1.5">
+        <label for={`${formId}-email`} class="block text-sm font-medium text-charcoal">
+          {f.fields.email.label}
+          <span class="text-xs font-normal text-muted ml-1">({f.optionalHint})</span>
+        </label>
+        <input
+          id={`${formId}-email`}
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder={f.fields.email.placeholder}
+          aria-describedby={`${formId}-email-error`}
+          class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal placeholder:text-muted/80 focus:bg-white focus:border-brick transition-colors"
+        />
+        <p id={`${formId}-email-error`} data-error-for="email" role="alert" class="hidden text-xs text-brick font-medium"></p>
+      </div>
+
+      <!-- Product Selection (Bricks & Roofing Tiles visually separated) -->
+      <div class="space-y-1.5">
+        <label for={`${formId}-product`} class="block text-sm font-medium text-charcoal">
+          {lang === 'hi' ? 'उत्पाद चुनें (ईंट / टाइल)' : 'Product (Brick / Roofing Tile)'}
+        </label>
+        <select
+          id={`${formId}-product`}
+          name="product_slug"
+          data-form-product
+          class="w-full min-h-[46px] px-3 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal focus:bg-white focus:border-brick transition-colors"
+        >
+          <option value="" data-rate="0" data-category="" data-name={f.fields.product.optionalOption}>
+            {f.fields.product.optionalOption}
+          </option>
+          <optgroup label={lang === 'hi' ? 'ईंट एवं भट्ठी सामग्री' : 'Bricks & Kiln Materials'}>
+            {brickProducts.map((p) => {
+              const hasPrice = !p.priceOnRequest && typeof p.pricePerBrick === 'number' && p.pricePerBrick > 0;
+              return (
+                <option
+                  value={p.slug}
+                  data-rate={hasPrice ? String(p.pricePerBrick) : '0'}
+                  data-category={p.category}
+                  data-name={p.name[lang]}
+                  selected={p.slug === defaultProductSlug}
+                >
+                  {p.name[lang]} ({p.gradeLabel[lang]} — {hasPrice ? formatINR(p.pricePerBrick, t.locale) : t.common.contactForPrice})
+                </option>
+              );
+            })}
+          </optgroup>
+          {roofingProducts.length > 0 && (
+            <optgroup label={lang === 'hi' ? 'छत निर्माण सामग्री (टाइलें)' : 'Roofing Materials (Tiles)'}>
+              {roofingProducts.map((p) => {
+                const hasPrice = !p.priceOnRequest && typeof p.pricePerBrick === 'number' && p.pricePerBrick > 0;
+                return (
+                  <option
+                    value={p.slug}
+                    data-rate={hasPrice ? String(p.pricePerBrick) : '0'}
+                    data-category="roofing"
+                    data-name={p.name[lang]}
+                    selected={p.slug === defaultProductSlug}
+                  >
+                    {p.name[lang]} ({hasPrice ? `${formatINR(p.pricePerBrick, t.locale)} / ${lang === 'hi' ? 'टाइल' : 'tile'}` : t.common.contactForPrice})
+                  </option>
+                );
+              })}
+            </optgroup>
+          )}
+        </select>
+      </div>
+
+      <!-- Quantity -->
+      <div class="space-y-1.5">
+        <label for={`${formId}-quantity`} data-qty-label class="block text-sm font-medium text-charcoal">
+          {f.fields.quantity.label} <span class="text-brick" aria-hidden="true">*</span>
+        </label>
+        <input
+          id={`${formId}-quantity`}
+          name="quantity"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          required
+          placeholder={f.fields.quantity.placeholder}
+          aria-describedby={`${formId}-quantity-error`}
+          class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal placeholder:text-muted/80 focus:bg-white focus:border-brick transition-colors"
+        />
+        <p id={`${formId}-quantity-error`} data-error-for="quantity" role="alert" class="hidden text-xs text-brick font-medium"></p>
+      </div>
+
+      <!-- Delivery Location -->
+      <div class="space-y-1.5">
+        <label for={`${formId}-location`} class="block text-sm font-medium text-charcoal">
+          {f.fields.location.label}
+          <span class="text-xs font-normal text-muted ml-1">({f.optionalHint})</span>
+        </label>
+        <input
+          id={`${formId}-location`}
+          name="location"
+          type="text"
+          placeholder={f.fields.location.placeholder}
+          class="w-full min-h-[46px] px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal placeholder:text-muted/80 focus:bg-white focus:border-brick transition-colors"
+        />
+      </div>
+    </div>
+
+    <!-- Live Estimate / Contact for Price Banner -->
+    <div
+      data-live-estimate-box
+      hidden
+      class="bg-ivory border border-rule p-4 flex flex-wrap items-center justify-between gap-3"
+    >
+      <div>
+        <p data-live-estimate-title class="text-xs font-semibold uppercase tracking-[0.09em] text-brick">{f.estimateLabel}</p>
+        <p data-live-estimate-note class="text-xs text-muted mt-0.5">{f.estimateNote}</p>
+      </div>
+      <p data-live-estimate-value class="font-serif text-2xl font-semibold text-charcoal">—</p>
+    </div>
+
+    <!-- Preferred Language -->
+    <fieldset class="space-y-2">
+      <legend class="text-sm font-medium text-charcoal">{f.fields.language.label}</legend>
+      <div class="flex flex-wrap gap-4 text-sm">
+        <label class="inline-flex items-center gap-2 min-h-[40px] cursor-pointer">
+          <input
+            type="radio"
+            name="preferred_language"
+            value="hi"
+            checked={lang === 'hi'}
+            class="w-4 h-4 accent-brick"
+          />
+          <span>{f.fields.language.hi}</span>
+        </label>
+        <label class="inline-flex items-center gap-2 min-h-[40px] cursor-pointer">
+          <input
+            type="radio"
+            name="preferred_language"
+            value="en"
+            checked={lang === 'en'}
+            class="w-4 h-4 accent-brick"
+          />
+          <span>{f.fields.language.en}</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- Additional Message -->
+    <div class="space-y-1.5">
+      <label for={`${formId}-message`} class="block text-sm font-medium text-charcoal">
+        {f.fields.message.label}
+        <span class="text-xs font-normal text-muted ml-1">({f.optionalHint})</span>
+      </label>
+      <textarea
+        id={`${formId}-message`}
+        name="message"
+        rows="3"
+        placeholder={f.fields.message.placeholder}
+        class="w-full px-3.5 py-2.5 bg-ivory/40 border border-rule-strong rounded-[2px] text-base text-charcoal placeholder:text-muted/80 focus:bg-white focus:border-brick transition-colors resize-y"
+      ></textarea>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+      <button type="submit" data-submit-btn class="btn-primary w-full sm:w-auto sm:min-w-[200px] cursor-pointer">
+        {f.submit}
+      </button>
+
+      {isWhatsAppConfigured ? (
+        <a
+          data-live-wa-btn
+          href={`https://wa.me/${whatsappDigits}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary w-full sm:w-auto"
+        >
+          <MessageCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{f.whatsappButton}</span>
+        </a>
+      ) : (
+        <p class="text-xs text-muted">{f.whatsappUnconfiguredNote}</p>
+      )}
+    </div>
+
+    <!-- Error / Offline Notice (preserves form inputs!) -->
+    <div
+      data-form-status
+      role="alert"
+      class="hidden border border-brick bg-brick-tint/60 p-4 space-y-2"
+    >
+      <p data-status-text class="text-sm text-charcoal leading-relaxed"></p>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { fetchPublishedProducts, submitEnquiry } from '@lib/api.js';
+  import { isSupabaseConfigured } from '@lib/supabase.js';
+
+  function formatINR(value, locale) {
+    const num = Number(value) || 0;
+    const dec = !Number.isInteger(num);
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: dec ? 2 : 0,
+      maximumFractionDigits: dec ? 2 : 0,
+    }).format(num);
+  }
+
+  function bindEnquiryForms() {
+    document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
+      if (form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
+
+      const container = form.parentElement;
+      const lang = form.dataset.lang === 'en' ? 'en' : 'hi';
+      const locale = form.dataset.locale || 'hi-IN';
+      const waDigits = form.dataset.whatsappDigits || '';
+      const waConfigured = form.dataset.waConfigured === 'true';
+
+      const productSelect = form.querySelector('[data-form-product]');
+      const qtyInput = form.elements.namedItem('quantity');
+      const qtyLabelEl = form.querySelector('[data-qty-label]');
+      const nameInput = form.elements.namedItem('name');
+      const locationInput = form.elements.namedItem('location');
+      const submitBtn = form.querySelector('[data-submit-btn]');
+      const liveWaBtn = form.querySelector('[data-live-wa-btn]');
+      const estBox = form.querySelector('[data-live-estimate-box]');
+      const estTitle = form.querySelector('[data-live-estimate-title]');
+      const estNote = form.querySelector('[data-live-estimate-note]');
+      const estVal = form.querySelector('[data-live-estimate-value]');
+      const defaultQtyLabel = qtyLabelEl?.firstChild?.textContent || '';
+      const defaultQtyPlaceholder = qtyInput?.getAttribute('placeholder') || '';
+      const statusBox = form.querySelector('[data-form-status]');
+      const statusText = form.querySelector('[data-status-text]');
+      const confCard = container?.querySelector('[data-enquiry-confirmation]');
+      const confReset = container?.querySelector('[data-conf-reset]');
+      const confWa = container?.querySelector('[data-conf-whatsapp]');
+
+      let isSubmitting = false;
+      let lastSubmittedSignature = '';
+      let lastSubmittedAt = 0;
+
+      // Pre-fill product / quantity from URL query parameters (e.g. from product detail or calculator)
+      const params = new URLSearchParams(window.location.search);
+      const paramProduct = params.get('product');
+      const paramQty = params.get('qty');
+      if (paramProduct && productSelect) {
+        const optionExists = Array.from(productSelect.options).some((o) => o.value === paramProduct);
+        if (optionExists) productSelect.value = paramProduct;
+      }
+      if (paramQty && qtyInput && Number(paramQty) > 0) {
+        qtyInput.value = String(Math.trunc(Number(paramQty)));
+      }
+
+      const getCurrentEstimate = () => {
+        const opt = productSelect?.selectedOptions?.[0];
+        const rate = Number(opt?.dataset?.rate) || 0;
+        const category = opt?.dataset?.category || '';
+        const isRoofing = category === 'roofing' || opt?.value === 'red-clay-roofing-tiles';
+        const name = opt?.dataset?.name || '';
+        const slug = opt?.value || '';
+        const qtyNum = Number(qtyInput?.value);
+        const validQty = Number.isFinite(qtyNum) && qtyNum > 0;
+        const cost = slug && rate > 0 && validQty ? rate * qtyNum : null;
+        return { slug, name, category, isRoofing, rate, qtyNum: validQty ? Math.trunc(qtyNum) : null, cost };
+      };
+
+      const buildWhatsappHref = (details = {}) => {
+        const est = getCurrentEstimate();
+        const productName = details.productName ?? est.name;
+        const isRoofing = details.isRoofing ?? est.isRoofing;
+        const qty = details.quantity ?? est.qtyNum;
+        const cost = details.estimatedCost ?? est.cost;
+        const custName = String(details.name ?? nameInput?.value ?? '').trim();
+        const loc = String(details.location ?? locationInput?.value ?? '').trim();
+
+        const lines =
+          lang === 'hi'
+            ? [
+                isRoofing
+                  ? 'नमस्ते हनुमान भट्ठा कंपनी, छत की मिट्टी की टाइलें (खपरैल) पूछताछ:'
+                  : 'नमस्ते हनुमान भट्ठा कंपनी, ईंट पूछताछ:',
+                ...(custName ? [`नाम: ${custName}`] : []),
+                ...(productName && (details.slug || est.slug) ? [`${isRoofing ? 'उत्पाद' : 'ईंट'}: ${productName}`] : []),
+                ...(qty ? [`मात्रा: ${qty}${isRoofing ? ' टाइल (पीस)' : ''}`] : []),
+                ...(cost != null
+                  ? [`अनुमानित खर्च: ${formatINR(cost, locale)} (${isRoofing ? 'केवल टाइल' : 'केवल ईंट'}, भाड़ा अलग)`]
+                  : (details.slug || est.slug) ? ['कीमत: भाव के लिए संपर्क करें'] : []),
+                ...(loc ? [`स्थान: ${loc}`] : []),
+              ]
+            : [
+                isRoofing
+                  ? 'Hello Hanuman Bhatta Company, Red Clay Roofing Tiles Enquiry:'
+                  : 'Hello Hanuman Bhatta Company, Brick Enquiry:',
+                ...(custName ? [`Name: ${custName}`] : []),
+                ...(productName && (details.slug || est.slug) ? [`${isRoofing ? 'Product' : 'Brick Type'}: ${productName}`] : []),
+                ...(qty ? [`Quantity: ${qty}${isRoofing ? ' pieces (tiles)' : ''}`] : []),
+                ...(cost != null
+                  ? [`Estimated Cost: ${formatINR(cost, locale)} (${isRoofing ? 'tiles only' : 'bricks only'}, transport separate)`]
+                  : (details.slug || est.slug) ? ['Price: Contact for Price'] : []),
+                ...(loc ? [`Location: ${loc}`] : []),
+              ];
+
+        const encoded = encodeURIComponent(lines.join('\n'));
+        return `https://wa.me/${waDigits}?text=${encoded}`;
+      };
+
+      const updateLiveUi = () => {
+        const est = getCurrentEstimate();
+        // Switch quantity unit labels cleanly when roofing tiles are selected.
+        if (qtyLabelEl?.firstChild) {
+          qtyLabelEl.firstChild.textContent = est.isRoofing
+            ? (lang === 'hi' ? 'टाइल की मात्रा (पीस में) ' : 'Tile Quantity (pieces) ')
+            : defaultQtyLabel;
+        }
+        if (qtyInput) {
+          qtyInput.setAttribute(
+            'placeholder',
+            est.isRoofing
+              ? (lang === 'hi' ? 'जैसे: 500 पीस' : 'e.g. 500 pieces')
+              : defaultQtyPlaceholder
+          );
+        }
+
+        if (estBox && estVal) {
+          if (est.cost != null) {
+            if (estTitle) {
+              estTitle.textContent = est.isRoofing
+                ? (lang === 'hi' ? 'अनुमानित टाइल खर्च (केवल टाइल)' : 'Estimated Tile Cost (tiles only)')
+                : (lang === 'hi' ? 'अनुमानित ईंट खर्च (केवल ईंट)' : 'Estimated Brick Cost (bricks only)');
+            }
+            if (estNote) {
+              estNote.textContent = lang === 'hi'
+                ? 'ट्रांसपोर्ट, उतराई और अन्य खर्च अलग से पुष्टि किए जाएंगे।'
+                : 'Transportation, unloading, and other charges are confirmed separately.';
+            }
+            estVal.textContent = formatINR(est.cost, locale);
+            estBox.hidden = false;
+          } else if (est.slug) {
+            if (estTitle) {
+              estTitle.textContent = est.isRoofing
+                ? (lang === 'hi' ? 'छत निर्माण सामग्री · कीमत' : 'Roofing Materials · Price')
+                : (lang === 'hi' ? 'कीमत जानकारी' : 'Pricing');
+            }
+            if (estNote) {
+              estNote.textContent = lang === 'hi'
+                ? 'इस उत्पाद की कीमत अभी वेबसाइट पर निश्चित नहीं है — हम आपसे सीधे भाव की पुष्टि करेंगे।'
+                : 'No online rate is set for this product — we will confirm pricing directly after your enquiry.';
+            }
+            estVal.textContent = lang === 'hi' ? 'भाव के लिए संपर्क करें' : 'Contact for Price';
+            estBox.hidden = false;
+          } else {
+            estBox.hidden = true;
+          }
+        }
+        if (waConfigured && liveWaBtn && waDigits) {
+          liveWaBtn.href = buildWhatsappHref();
+        }
+      };
+
+      const setFieldError = (fieldName, message) => {
+        const input = form.elements.namedItem(fieldName);
+        const errEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+        if (input && typeof input.setAttribute === 'function') {
+          input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        }
+        if (errEl) {
+          errEl.textContent = message;
+          errEl.classList.toggle('hidden', !message);
+        }
+      };
+
+      const showError = (msg) => {
+        if (!statusBox || !statusText) return;
+        statusText.textContent = msg;
+        statusBox.classList.remove('hidden');
+      };
+
+      const clearError = () => {
+        statusBox?.classList.add('hidden');
+      };
+
+      [productSelect, qtyInput, nameInput, locationInput].forEach((el) => {
+        el?.addEventListener('input', updateLiveUi);
+        el?.addEventListener('change', updateLiveUi);
+      });
+      updateLiveUi();
+
+      // Hydrate latest published prices from Supabase when configured (preserving Bricks vs Roofing grouping)
+      if (isSupabaseConfigured && productSelect) {
+        fetchPublishedProducts().then(({ products, source }) => {
+          if (source !== 'supabase' || !products.length) return;
+          const prevVal = productSelect.value;
+          const firstOpt = productSelect.options[0];
+          productSelect.textContent = '';
+          if (firstOpt) productSelect.appendChild(firstOpt);
+
+          const makeOption = (p) => {
+            const isRoof = p.category === 'roofing';
+            const hasPrice = !p.priceOnRequest && typeof p.pricePerBrick === 'number' && p.pricePerBrick > 0;
+            const opt = document.createElement('option');
+            opt.value = p.slug;
+            opt.dataset.rate = hasPrice ? String(p.pricePerBrick) : '0';
+            opt.dataset.category = p.category || '';
+            opt.dataset.name = p.name[lang];
+            const priceLabel = hasPrice
+              ? (isRoof ? `${formatINR(p.pricePerBrick, locale)} / ${lang === 'hi' ? 'टाइल' : 'tile'}` : formatINR(p.pricePerBrick, locale))
+              : (lang === 'hi' ? 'भाव के लिए संपर्क करें' : 'Contact for Price');
+            opt.textContent = isRoof
+              ? `${p.name[lang]} (${priceLabel})`
+              : `${p.name[lang]} (${p.gradeLabel[lang]} — ${priceLabel})`;
+            if (p.slug === prevVal) opt.selected = true;
+            return opt;
+          };
+
+          const bricksList = products.filter((p) => p.category !== 'roofing');
+          const roofList = products.filter((p) => p.category === 'roofing');
+
+          if (bricksList.length) {
+            const grp = document.createElement('optgroup');
+            grp.label = lang === 'hi' ? 'ईंट एवं भट्ठी सामग्री' : 'Bricks & Kiln Materials';
+            bricksList.forEach((p) => grp.appendChild(makeOption(p)));
+            productSelect.appendChild(grp);
+          }
+          if (roofList.length) {
+            const grp = document.createElement('optgroup');
+            grp.label = lang === 'hi' ? 'छत निर्माण सामग्री (टाइलें)' : 'Roofing Materials (Tiles)';
+            roofList.forEach((p) => grp.appendChild(makeOption(p)));
+            productSelect.appendChild(grp);
+          }
+          updateLiveUi();
+        }).catch(() => {});
+      }
+
+      confReset?.addEventListener('click', () => {
+        if (confCard) confCard.hidden = true;
+        form.hidden = false;
+        form.reset();
+        updateLiveUi();
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError();
+
+        if (isSubmitting) return;
+
+        const fd = new FormData(form);
+        const name = String(fd.get('name') || '').trim();
+        const phone = String(fd.get('phone') || '').trim();
+        const email = String(fd.get('email') || '').trim();
+        const qtyRaw = String(fd.get('quantity') || '').trim();
+        const qtyNum = Number(qtyRaw);
+        const location = String(fd.get('location') || '').trim();
+        const message = String(fd.get('message') || '').trim();
+        const preferredLanguage = fd.get('preferred_language') === 'en' ? 'en' : 'hi';
+        const est = getCurrentEstimate();
+
+        let firstInvalid = null;
+        const phoneDigits = phone.replace(/\D/g, '');
+        const emailOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        setFieldError('name', name ? '' : form.dataset.msgNameRequired || '');
+        if (!name && !firstInvalid) firstInvalid = 'name';
+
+        if (!phone) {
+          setFieldError('phone', form.dataset.msgPhoneRequired || '');
+          if (!firstInvalid) firstInvalid = 'phone';
+        } else if (phoneDigits.length < 10 || phoneDigits.length > 12) {
+          setFieldError('phone', form.dataset.msgPhoneInvalid || '');
+          if (!firstInvalid) firstInvalid = 'phone';
+        } else {
+          setFieldError('phone', '');
+        }
+
+        setFieldError('email', emailOk ? '' : form.dataset.msgEmailInvalid || '');
+        if (!emailOk && !firstInvalid) firstInvalid = 'email';
+
+        if (!qtyRaw) {
+          setFieldError('quantity', form.dataset.msgQuantityRequired || '');
+          if (!firstInvalid) firstInvalid = 'quantity';
+        } else if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+          setFieldError('quantity', form.dataset.msgQuantityInvalid || '');
+          if (!firstInvalid) firstInvalid = 'quantity';
+        } else {
+          setFieldError('quantity', '');
+        }
+
+        if (firstInvalid) {
+          const target = form.elements.namedItem(firstInvalid);
+          if (target && typeof target.focus === 'function') target.focus();
+          return;
+        }
+
+        const signature = `${name}|${phoneDigits}|${est.slug}|${Math.trunc(qtyNum)}|${location}`;
+        if (signature === lastSubmittedSignature && Date.now() - lastSubmittedAt < 30000) {
+          showError(form.dataset.msgDuplicate || '');
+          return;
+        }
+
+        if (!isSupabaseConfigured) {
+          showError(form.dataset.msgOffline || '');
+          return;
+        }
+
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = form.dataset.labelSubmitting || '';
+        }
+
+        try {
+          const { ok } = await submitEnquiry({
+            customer_name: name,
+            phone,
+            email: email || null,
+            product_slug: est.slug || null,
+            quantity: String(Math.trunc(qtyNum)),
+            delivery_location: location || null,
+            estimated_cost: est.cost,
+            message: message || null,
+            preferred_language: preferredLanguage,
+          });
+
+          if (!ok) {
+            // Preserve all customer inputs so they can retry without retyping.
+            showError(form.dataset.msgError || '');
+            return;
+          }
+
+          lastSubmittedSignature = signature;
+          lastSubmittedAt = Date.now();
+
+          if (confCard) {
+            confCard.querySelector('[data-conf-brick]').textContent = est.slug ? est.name : '—';
+            confCard.querySelector('[data-conf-qty]').textContent = est.isRoofing
+              ? `${Math.trunc(qtyNum)} ${lang === 'hi' ? 'टाइल (पीस)' : 'pieces'}`
+              : String(Math.trunc(qtyNum));
+            confCard.querySelector('[data-conf-estimate]').textContent =
+              est.cost != null
+                ? formatINR(est.cost, locale)
+                : (lang === 'hi' ? 'भाव के लिए संपर्क करें' : 'Contact for Price');
+            if (confWa && waConfigured && waDigits) {
+              confWa.href = buildWhatsappHref({
+                name,
+                location,
+                slug: est.slug,
+                isRoofing: est.isRoofing,
+                productName: est.name,
+                quantity: Math.trunc(qtyNum),
+                estimatedCost: est.cost,
+              });
+            }
+            form.hidden = true;
+            confCard.hidden = false;
+            confCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } catch {
+          showError(form.dataset.msgError || '');
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = form.dataset.labelSubmit || '';
+          }
+        }
+      });
+    });
+  }
+
+  bindEnquiryForms();
+</script>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AboutPage from '@components/pages/AboutPage.astro';
+import { getTranslations } from '@i18n/utils.js';
+
+const t = getTranslations('en');
+---
+
+<BaseLayout
+  lang="en"
+  routePath="/about/"
+  canonicalPath="/en/about/"
+  title={t.pages.about.seoTitle}
+  description={t.pages.about.seoDescription}
+>
+  <AboutPage lang="en" />
+</BaseLayout>

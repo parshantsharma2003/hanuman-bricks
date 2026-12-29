@@ -1,0 +1,61 @@
+---
+import { getLocalizedPath, getTranslations } from '@i18n/utils.js';
+
+const {
+  lang = 'hi',
+  eyebrow = '',
+  heading,
+  subtitle = '',
+  breadcrumbs = [],
+} = Astro.props;
+
+const t = getTranslations(lang);
+const homeHref = getLocalizedPath('/', lang);
+---
+
+<section class="bg-ivory border-b border-rule">
+  <div class="site-container py-10 sm:py-14 space-y-4">
+    <nav aria-label={t.nav.breadcrumbLabel} class="text-xs text-muted">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a href={homeHref} class="hover:text-brick hover:underline">
+            {t.nav.home}
+          </a>
+        </li>
+        {breadcrumbs.map((crumb) => (
+          <>
+            <li aria-hidden="true">/</li>
+            <li>
+              {crumb.href ? (
+                <a href={crumb.href} class="hover:text-brick hover:underline">
+                  {crumb.label}
+                </a>
+              ) : (
+                <span class="text-charcoal font-medium" aria-current="page">
+                  {crumb.label}
+                </span>
+              )}
+            </li>
+          </>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="max-w-3xl space-y-3 pt-1">
+      {eyebrow && (
+        <p class="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-brick">
+          <span class="w-5 h-[2px] bg-brick" aria-hidden="true"></span>
+          <span>{eyebrow}</span>
+        </p>
+      )}
+      <h1 class="heading-page font-semibold text-charcoal">
+        {heading}
+      </h1>
+      {subtitle && (
+        <p class="text-base sm:text-lg text-ink-secondary max-w-2xl leading-relaxed">
+          {subtitle}
+        </p>
+      )}
+    </div>
+  </div>
+</section>
